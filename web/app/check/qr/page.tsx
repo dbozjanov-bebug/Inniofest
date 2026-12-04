@@ -1,0 +1,88 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { FileField, ModeTabs, ResultSlot, useRunner } from "@/components/Check";
+import { ErrorNote, Note, Page } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useApp } from "@/lib/app-context";
+
+type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> };
+
+export default function QrPage() {
+  const { t, lang } = useApp();
+  const [file, setFile] = useState<File | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [supported, setSupported] = useState<boolean | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const { result, setResult, err, busy, run, resultRef } = useRunner();
+
+  useEffect(() => {
+    setSupported(typeof window !== "undefined" && "BarcodeDetector" in window && !!navigator.mediaDevices);
+    return () => stop();
+  }, []);
+
+  function stop() {
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    setScanning(false);
+  }
+
+  async function start() {
+    setResult(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      streamRef.current = stream;
+      setScanning(true);
+      const v = videoRef.current!;
+      v.srcObject = stream;
+      await v.play();
+      // Decoding happens on the device; only the decoded text is sent for analysis.
+      const det: Detector = new (window as unknown as { BarcodeDetector: new (o: object) => Detector }).BarcodeDetector({ formats: ["qr_code"] });
+      const tick = async () => {
+        if (!streamRef.current) return;
+        try {
+          const codes = await det.detect(v);
+          if (codes[0]?.rawValue) {
+            const payload = codes[0].rawValue;
+            stop();
+            run(() => api("/analyze/qr-payload", { body: { payload, lang } }));
+            return;
+          }
+        } catch { /* keep scanning */ }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    } catch {
+      stop();
+      setSupported(false);
+    }
+  }
+
+  return (
+    <Page title={t("check.title")} lede={t("check.qr.note")} wide>
+      <div className="max-w-3xl space-y-6">
+        <ModeTabs />
+        {supported ? (
+          <div className="space-y-3">
+            <button type="button" className="btn btn-primary" onClick={scanning ? stop : start}>{scanning ? t("check.qr.stop") : t("check.qr.camera")}</button>
+            <video ref={videoRef} muted playsInline className={`${scanning ? "block" : "hidden"} w-full max-w-md rounded-[var(--radius-sheet)] bg-ink`} />
+          </div>
+        ) : supported === false ? <Note>{t("check.qr.nocamera")}</Note> : null}
+        <form className="space-y-4" onSubmit={(e) => {
+          e.preventDefault();
+          if (!file) return;
+          const f = new FormData();
+          f.append("file", file);
+          f.append("lang", lang);
+          run(() => api("/analyze/qr", { form: f }));
+        }}>
+          <FileField id="qrfile" label={t("check.qr.upload")} file={file} setFile={(f) => { setFile(f); setResult(null); }} />
+          <button type="submit" className="btn btn-quiet" disabled={!file || busy}>{busy ? t("check.checking") : t("check.submit")}</button>
+          <ErrorNote text={err} />
+        </form>
+      </div>
+      <ResultSlot result={result} resultRef={resultRef} onReset={() => { setResult(null); setFile(null); }} />
+    </Page>
+  );
+}

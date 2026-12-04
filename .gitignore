@@ -19,3 +19,4 @@ mobile/android/build/
 mobile/android/app/build/
 .pytest_cache/
 *.egg-info/
+*.tsbuildinfo
