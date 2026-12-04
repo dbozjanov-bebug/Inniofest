@@ -1,0 +1,146 @@
+{
+ "version": "device-filter-2026-12-04",
+ "comment": "On-device rules for the iOS SMS filter. Conservative by design: a message goes to Junk only with a strong signal. Text is NFKC-normalised, lower-cased, and ё is folded to е before matching. Shared by the Swift evaluator and the Python reference (mobile/ios/reference/device_filter.py), which is the tested source of truth.",
+ "junk_threshold": 1.0,
+ "junk_requires_any_of": [
+  "critical",
+  "suspicious_link"
+ ],
+ "negation_window_chars": 25,
+ "negations": [
+  "(?:^|[^\\w])(?:не|никому|никогда|ни\\s+в\\s+коем|ешкімге|ешқашан|never|do\\s+not|don't|dont|not)[^\\w]",
+  "(?:айт|жібер|жаз|енгіз|көрсет|бер|хабарла)(?:па|пе|ма|ме|ба|бе)"
+ ],
+ "rules": [
+  {
+   "id": "otp_request",
+   "weight": 1.0,
+   "critical": true,
+   "negatable": true,
+   "patterns": [
+    "(?:назов|назв|сообщ|продикту|скаж|отправ|скин|перешл|пришл|прочита|диктуй)\\w*[^\\w]+(?:[\\w-]+[^\\w]+){0,4}(?:код|цифр)\\w*",
+    "(?:код|цифр)\\w*[^\\w]+(?:[\\w-]+[^\\w]+){0,3}(?:назов|назв|сообщ|продикту|скаж|отправ|скин|перешл|пришл|прочита)\\w*",
+    "(?:пришедш|придет|пришел|пришло)\\w*\\s+(?:вам\\s+)?(?:код|цифр)\\w*[^\\w]+(?:[\\w-]+[^\\w]+){0,3}(?:назов|сообщ|продикту|скаж|отправ|скин|перешл)",
+    "(?:айт|жібер|хабарла|көрсет)\\w*[^\\w]+(?:[\\w-]+[^\\w]+){0,4}код\\w*",
+    "код\\w*[^\\w]+(?:[\\w-]+[^\\w]+){0,4}(?:айт|жібер|хабарла|көрсет)\\w*",
+    "(?:share|send|tell|give|read|forward|provide)\\s+(?:[\\w-]+\\s+){0,4}(?:code|otp|pin)\\b",
+    "\\b(?:code|otp)\\s+(?:that\\s+)?(?:you\\s+)?(?:just\\s+)?(?:received|got)\\b"
+   ]
+  },
+  {
+   "id": "safe_account",
+   "weight": 0.7,
+   "critical": true,
+   "negatable": true,
+   "patterns": [
+    "(?:безопасн|резервн|защищенн|специальн|страхов)\\w*\\s+(?:сч[её]т|ячейк)\\w*",
+    "қауіпсіз\\s+шот",
+    "\\b(?:safe|secure|protected|holding)\\s+account\\b"
+   ]
+  },
+  {
+   "id": "remote_access",
+   "weight": 0.7,
+   "critical": true,
+   "negatable": true,
+   "patterns": [
+    "\\b(?:anydesk|rustdesk|teamviewer|rudesktop|quicksupport|aweray)\\b",
+    "демонстраци\\w*\\s+экран",
+    "экран\\w*\\s+(?:бөліс|көрсет)",
+    "\\bscreen\\s*shar"
+   ]
+  },
+  {
+   "id": "new_number",
+   "weight": 0.5,
+   "critical": true,
+   "negatable": false,
+   "patterns": [
+    "(?:мой\\s+)?нов(?:ый|ыи)\\s+(?:мой\\s+)?номер",
+    "жаңа\\s+нөмір",
+    "\\bnew\\s+(?:phone\\s+)?number\\b",
+    "\\bnovyi\\s+nomer\\b",
+    "\\bzhana\\s+nomir"
+   ]
+  },
+  {
+   "id": "suspicious_link",
+   "weight": 0.5,
+   "critical": false,
+   "negatable": false,
+   "patterns": [
+    "\\b[\\w.-]+\\.(?:top|xyz|site|online|click|buzz|icu|live|shop|club|cfd|sbs|rest|lol|monster|cyou|bond)(?:/[^\\s]*)?(?:\\s|$|[.,!?)])",
+    "\\b(?:bit\\.ly|clck\\.ru|tinyurl\\.com|t\\.ly|cutt\\.ly|is\\.gd|goo\\.su)/"
+   ]
+  },
+  {
+   "id": "money_request",
+   "weight": 0.5,
+   "critical": false,
+   "negatable": true,
+   "patterns": [
+    "(?:скин|переведи|переведите|перекин|займи|одолжи|отправь)\\w*[^\\w]+(?:[\\w-]+[^\\w]+){0,4}(?:\\d[\\d\\s]{2,}|деньг|денег|карт)",
+    "(?:ақша|деньги)\\s+(?:керек|нужн)\\w*",
+    "(?:аудар|жібер|салып)\\w*[^\\w]+(?:[\\w-]+[^\\w]+){0,3}(?:\\d[\\d\\s]{2,}|ақша|карт)",
+    "\\b(?:skin|perevedi|nuzhny\\s+dengi)\\b",
+    "\\bsend\\s+(?:me\\s+)?(?:\\d|money)"
+   ]
+  },
+  {
+   "id": "details_request",
+   "weight": 0.4,
+   "critical": false,
+   "negatable": true,
+   "patterns": [
+    "(?:введите|укажите|подтвердите|обновите)\\s+(?:[\\w-]+\\s+){0,2}(?:данные|реквизит|пароль|номер\\s+карт)\\w*",
+    "(?:деректер|құпиясөз)\\w*\\s+(?:[\\w-]+\\s+){0,2}(?:енгіз|жаз|раста)\\w*",
+    "\\b(?:verify|update|confirm|enter)\\s+(?:your\\s+)?(?:details|password|card|account\\s+details|personal\\s+data)\\b"
+   ]
+  },
+  {
+   "id": "prize",
+   "weight": 0.5,
+   "critical": false,
+   "negatable": false,
+   "patterns": [
+    "(?:выигра|компенсаци|вам\\s+положен|ұтып|ұтыс|сыйлық)\\w*",
+    "\\byou\\s+(?:have\\s+)?won\\b"
+   ]
+  },
+  {
+   "id": "urgency",
+   "weight": 0.3,
+   "critical": false,
+   "negatable": false,
+   "patterns": [
+    "\\b(?:срочно|немедленно|незамедлительно|прямо\\s+сейчас)\\b",
+    "в\\s+течение\\s+\\d+\\s+(?:минут|час)",
+    "\\b(?:тез\\s+арада|дереу|шұғыл|жедел)\\b",
+    "\\b(?:urgent|urgently|immediately|within\\s+\\d+\\s+(?:minutes?|hours?))\\b",
+    "\\d+\\s+(?:сағат|минут)\\s+ішінде"
+   ]
+  },
+  {
+   "id": "threat",
+   "weight": 0.3,
+   "critical": false,
+   "negatable": true,
+   "patterns": [
+    "(?:заблокир|блокиров|арест|уголовн|списан)\\w*",
+    "бұғатта\\w*",
+    "\\b(?:blocked|suspended|frozen|arrest)\\w*"
+   ]
+  },
+  {
+   "id": "fine_or_debt",
+   "weight": 0.3,
+   "critical": false,
+   "negatable": false,
+   "patterns": [
+    "(?:штраф|задолженност|неоплачен)\\w*",
+    "(?:айыппұл|берешек|төленбеген)\\w*",
+    "\\b(?:unpaid|fine|penalty|overdue)\\b"
+   ]
+  }
+ ]
+}

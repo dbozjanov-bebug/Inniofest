@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crenellated wall mark, matching the web logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#14313A" android:pathData="M0,0h48v48h-48z" />
+    <path android:fillColor="#EDF1EF" android:pathData="M8,16h6v5h4v-5h4v5h4v-5h4v5h4v-5h6v20h-32z" />
+    <path android:fillColor="#F2C14E" android:pathData="M21,26h6v10h-6z" />
+</vector>

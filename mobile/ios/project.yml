@@ -1,0 +1,43 @@
+# XcodeGen spec: `xcodegen generate` in mobile/ios, then open QORGAN.xcodeproj.
+# NOT BUILT in the development environment (no macOS/Xcode available there).
+name: QORGAN
+options:
+  bundleIdPrefix: kz.qorgan
+  deploymentTarget: { iOS: "16.0" }
+packages:
+  QorganCore: { path: QorganCore }
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+configs:
+  Debug: debug
+  Release: release
+targets:
+  QORGAN:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: QorganCore
+      - target: QorganShare
+      - target: QorganMessageFilter
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: QORGAN
+        UILaunchScreen: {}
+  QorganShare:
+    type: app-extension
+    platform: iOS
+    sources: [ShareExtension]
+    dependencies: [{ package: QorganCore }]
+    settings:
+      configs:
+        Debug: { QORGAN_API_BASE_URL: "http://localhost:8000" }
+        # Release requires a real HTTPS host: pass QORGAN_API_BASE_URL=https://<host> to xcodebuild.
+        Release: { QORGAN_API_BASE_URL: "" }
+  QorganMessageFilter:
+    type: app-extension
+    platform: iOS
+    sources: [MessageFilter]
+    dependencies: [{ package: QorganCore }, { sdk: IdentityLookup.framework }]

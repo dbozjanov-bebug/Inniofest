@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">QORGAN</string>
+    <string name="share_label">Check with QORGAN</string>
+    <string name="paste_hint">Paste a message or link you want to check.</string>
+    <string name="check">Check</string>
+    <string name="checking">Checking…</string>
+    <string name="why">Why</string>
+    <string name="what_to_do">What to do now</string>
+    <string name="contacts">Official contacts</string>
+    <string name="source">Source</string>
+    <string name="check_again">Check something else</string>
+    <string name="privacy_line">QORGAN only sees what you share with it. Nothing is saved.</string>
+</resources>

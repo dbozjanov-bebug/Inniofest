@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QORGAN</string>
+    <string name="share_label">QORGAN-да тексеру</string>
+    <string name="paste_hint">Тексеретін хабарды не сілтемені қойыңыз.</string>
+    <string name="check">Тексеру</string>
+    <string name="checking">Тексеріп жатырмыз…</string>
+    <string name="why">Неге</string>
+    <string name="what_to_do">Қазір не істеу керек</string>
+    <string name="contacts">Ресми байланыстар</string>
+    <string name="source">Дереккөз</string>
+    <string name="check_again">Басқасын тексеру</string>
+    <string name="privacy_line">QORGAN тек сіз бөліскенді ғана көреді. Ештеңе сақталмайды.</string>
+</resources>
