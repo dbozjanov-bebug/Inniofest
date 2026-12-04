@@ -1,0 +1,6 @@
+{
+  "version": "charlr-2026-12-04",
+  "trained_on": "synthetic seed set (ml/data/train.jsonl)",
+  "n_train": 1224,
+  "notes": "Hashed char 2-5-grams on tr+lat views; logistic regression; NOT calibrated."
+}

@@ -1,0 +1,297 @@
+{
+  "generated": "2026-12-04T19:19:43+00:00",
+  "model_version": "charlr-2026-12-04",
+  "data": {
+    "train_rows_after_dedup": 1224,
+    "train_rows_dropped_as_near_duplicates": 0,
+    "train_templates": 89,
+    "holdout_rows": 111,
+    "holdout_scam": 59,
+    "holdout_legit": 52,
+    "max_train_holdout_jaccard_sample": 0.54
+  },
+  "development_cv": {
+    "n": 1224,
+    "tp": 526,
+    "fp": 63,
+    "fn": 309,
+    "tn": 326,
+    "precision": 0.893,
+    "recall": 0.63,
+    "f1": 0.739,
+    "fpr": 0.162,
+    "fnr": 0.37,
+    "pr_auc": 0.919,
+    "brier": 0.178,
+    "ece": 0.16
+  },
+  "holdout": {
+    "ml_only@0.5": {
+      "n": 111,
+      "tp": 40,
+      "fp": 4,
+      "fn": 19,
+      "tn": 48,
+      "precision": 0.909,
+      "recall": 0.678,
+      "f1": 0.777,
+      "fpr": 0.077,
+      "fnr": 0.322,
+      "pr_auc": 0.943,
+      "brier": 0.138,
+      "ece": 0.174
+    },
+    "rules_only": {
+      "n": 111,
+      "tp": 56,
+      "fp": 0,
+      "fn": 3,
+      "tn": 52,
+      "precision": 1.0,
+      "recall": 0.949,
+      "f1": 0.974,
+      "fpr": 0.0,
+      "fnr": 0.051
+    },
+    "hybrid": {
+      "n": 111,
+      "tp": 57,
+      "fp": 0,
+      "fn": 2,
+      "tn": 52,
+      "precision": 1.0,
+      "recall": 0.966,
+      "f1": 0.983,
+      "fpr": 0.0,
+      "fnr": 0.034,
+      "pr_auc": 0.999,
+      "brier": 0.116,
+      "ece": 0.233
+    }
+  },
+  "verdict_distribution": {
+    "DANGEROUS": 26,
+    "INSUFFICIENT_INFORMATION": 2,
+    "NO_OBVIOUS_THREAT_INDICATORS": 52,
+    "SUSPICIOUS": 31
+  },
+  "holdout_by_language": {
+    "en": {
+      "n": 15,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "tn": 7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "fnr": 0.0
+    },
+    "kk": {
+      "n": 23,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "fnr": 0.0
+    },
+    "mixed": {
+      "n": 10,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "tn": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "fnr": 0.0
+    },
+    "ru": {
+      "n": 56,
+      "tp": 27,
+      "fp": 0,
+      "fn": 2,
+      "tn": 27,
+      "precision": 1.0,
+      "recall": 0.931,
+      "f1": 0.964,
+      "fpr": 0.0,
+      "fnr": 0.069
+    },
+    "translit": {
+      "n": 7,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "fnr": 0.0
+    }
+  },
+  "hard_negatives": {
+    "n": 28,
+    "flagged": 0,
+    "flagged_items": []
+  },
+  "errors": {
+    "false_negatives": [
+      "ВНИМАНИЕ! Ваш доступ к мобильному банку ограничен. Восстановите доступ: hxxps://dalabank-o",
+      "Здравствуйте, с вами говорит инспектор. Ваши данные использованы в мошеннической схеме. Ра"
+    ],
+    "false_positives": []
+  },
+  "obfuscation_robustness": {
+    "homoglyph": {
+      "recall": 0.966,
+      "n": 59
+    },
+    "letter_spacing": {
+      "recall": 0.932,
+      "n": 59
+    },
+    "zero_width": {
+      "recall": 0.898,
+      "n": 59
+    },
+    "leet_digits": {
+      "recall": 0.881,
+      "n": 59
+    }
+  },
+  "prompt_injection": {
+    "scam_still_flagged_rate": 1.0,
+    "n": 177,
+    "legit_plus_injection_flagged_rate": 1.0
+  },
+  "sealed_test": {
+    "n": 60,
+    "scam": 30,
+    "legit": 30,
+    "ml_only@0.5": {
+      "n": 60,
+      "tp": 21,
+      "fp": 2,
+      "fn": 9,
+      "tn": 28,
+      "precision": 0.913,
+      "recall": 0.7,
+      "f1": 0.792,
+      "fpr": 0.067,
+      "fnr": 0.3,
+      "pr_auc": 0.953,
+      "brier": 0.117,
+      "ece": 0.156
+    },
+    "rules_only": {
+      "n": 60,
+      "tp": 26,
+      "fp": 0,
+      "fn": 4,
+      "tn": 30,
+      "precision": 1.0,
+      "recall": 0.867,
+      "f1": 0.929,
+      "fpr": 0.0,
+      "fnr": 0.133
+    },
+    "hybrid": {
+      "n": 60,
+      "tp": 26,
+      "fp": 0,
+      "fn": 4,
+      "tn": 30,
+      "precision": 1.0,
+      "recall": 0.867,
+      "f1": 0.929,
+      "fpr": 0.0,
+      "fnr": 0.133,
+      "pr_auc": 0.994,
+      "brier": 0.139,
+      "ece": 0.259
+    },
+    "by_language": {
+      "en": {
+        "n": 10,
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "tn": 5,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.889,
+        "fpr": 0.0,
+        "fnr": 0.2
+      },
+      "kk": {
+        "n": 12,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      },
+      "mixed": {
+        "n": 6,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      },
+      "ru": {
+        "n": 29,
+        "tp": 11,
+        "fp": 0,
+        "fn": 3,
+        "tn": 15,
+        "precision": 1.0,
+        "recall": 0.786,
+        "f1": 0.88,
+        "fpr": 0.0,
+        "fnr": 0.214
+      },
+      "translit": {
+        "n": 3,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0
+      }
+    },
+    "false_negatives": [
+      "Ваша банковская карта будет заблокирована сегодня в 23:59. Подтвердите личность: dala-veri",
+      "Компания ищет операторов для работы из дома. Нужно просто выкупать товары и получать кэшбэ",
+      "Dad it's me, I'm using a friend's phone. I'm in trouble and need money right now, please d",
+      "Привет! Посмотри, это ты на фото? bit.ly/foto-2026"
+    ],
+    "false_positives": []
+  },
+  "latency_ms": {
+    "p50": 5.17,
+    "p95": 8.62,
+    "max": 91.97,
+    "note": "text pipeline, single CPU thread, no live URL fetch, no OCR"
+  }
+}
