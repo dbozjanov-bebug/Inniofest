@@ -230,7 +230,7 @@ export function Dataset({ canManage }: { canManage: boolean }) {
     <div className="space-y-6">
       {agr.data && <p className="text-sm">Double-annotated pairs: <strong>{agr.data.pairs}</strong> · Cohen’s κ: <strong>{agr.data.cohen_kappa ?? "—"}</strong> · raw agreement: <strong>{agr.data.raw_agreement ?? "—"}</strong> · {Object.entries(agr.data.status_counts).map(([k, v]) => `${k}: ${v}`).join(", ")}</p>}
       <p className="text-sm text-ink-soft">Blind double annotation: you can’t see the other annotator’s label. Two matching labels accept a sample; a mismatch marks it disputed for an analyst to resolve. Guidelines: docs/ANNOTATION_GUIDELINES.md.</p>
-      <div className="flex flex-wrap gap-2">{["needs_annotation", "needs_second", "disputed", "accepted"].map((s) =>
+      <div className="flex flex-wrap gap-2">{["needs_annotation", "needs_second", "disputed", "accepted", "rejected"].map((s) =>
         <button key={s} type="button" aria-pressed={status === s} className={`btn ${status === s ? "btn-primary" : "btn-quiet"}`} onClick={() => setStatus(s)}>{s}</button>)}</div>
       <ul className="space-y-3">
         {(list.data || []).map((s) => (
@@ -244,10 +244,14 @@ export function Dataset({ canManage }: { canManage: boolean }) {
               {canManage && s.status === "disputed" && ["scam", "legit"].map((l) => (
                 <button key={l} type="button" className="btn btn-primary" onClick={() => act(() => api(`/admin/dataset/${s.id}/resolve`, { body: { final_label: l } }), "Resolved")}>Resolve as {l}</button>
               ))}
+              {canManage && !["accepted", "rejected"].includes(s.status) && (
+                <button type="button" className="btn btn-quiet" onClick={() => act(() => api(`/admin/dataset/${s.id}/resolve`, { body: { final_label: null, reject: true } }), "Rejected")}>Reject sample</button>
+              )}
             </div>
           </li>
         ))}
       </ul>
+      {list.data && list.data.length === 0 && <p className="text-sm text-ink-soft">No samples with status “{status}”.</p>}
       <Msg err={err} ok={ok} />
     </div>
   );

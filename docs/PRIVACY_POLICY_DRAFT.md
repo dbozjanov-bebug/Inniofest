@@ -22,7 +22,7 @@
 We never ask for card numbers, passwords, one-time codes or identity documents. If a submitted message contains them, they are masked before any storage.
 
 ## 3. Where data is stored
-Personal data is stored on servers located in the Republic of Kazakhstan. Cross-border transfer only occurs where permitted by law and, where required, with your consent. **No content is sent to third-party AI providers.**
+Personal data is stored on servers located in the Republic of Kazakhstan. **[Operator: confirm the actual hosting location before publication — the software cannot guarantee it.]** Cross-border transfer only occurs where permitted by law and, where required, with your consent. **No content is sent to third-party AI providers.**
 
 ## 4. Your rights and controls (implemented in Settings → Privacy)
 - Turn history on/off, choose retention.

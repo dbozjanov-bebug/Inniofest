@@ -141,6 +141,12 @@ def test_dataset_double_annotation_and_kappa(make_api):
     assert ag["pairs"] == 2 and ag["raw_agreement"] == 0.5
     assert ann[1].post(f"/admin/dataset/{sid2}/resolve", json={"final_label": "legit"}).json()["status"] == "accepted"
     assert len(ann[0].get("/admin/dataset/export").json()) == 2
+    # an analyst can reject a sample (e.g. the masker missed personal data); it never reaches the export
+    sid3 = ann[0].post("/admin/dataset", json={"masked_text": "Пример с пропущенными данными", "language": "ru",
+                                               "source": "synthetic", "provenance_note": "unit test"}).json()["id"]
+    assert ann[1].post(f"/admin/dataset/{sid3}/resolve", json={"final_label": None, "reject": True}).json()["status"] == "rejected"
+    assert ann[0].post(f"/admin/dataset/{sid3}/annotate", json={"label": "scam"}).status_code == 409
+    assert len(ann[0].get("/admin/dataset/export").json()) == 2
 
 
 def test_cohen_kappa():

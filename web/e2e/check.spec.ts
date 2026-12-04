@@ -34,3 +34,20 @@ test("link check reads the real owner of a look-alike address", async ({ page })
   await expect(page.locator("#verdict-title")).toHaveText(/Dangerous|Suspicious/);
   await expect(page.getByText("kz-bonus.site").first()).toBeVisible();
 });
+
+test("a screenshot is read by OCR and checked like a message @mobile", async ({ page, browser }) => {
+  // Render a real image of a scam SMS in the browser itself, then upload it through the UI.
+  const painter = await browser.newPage({ viewport: { width: 900, height: 200 } });
+  await painter.setContent(`<body style="margin:0;background:#fff">
+    <p style="font:34px DejaVu Sans, Arial, sans-serif;color:#000;margin:24px">
+      Служба безопасности банка.<br>Сообщите код из СМС срочно.</p></body>`);
+  const png = await painter.screenshot();
+  await painter.close();
+
+  await page.goto("/check/screenshot");
+  await page.locator("input[type=file]").setInputFiles({ name: "sms.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("button", { name: "Check screenshot" }).click();
+  await expect(page.locator("#verdict-title")).toHaveText(/Dangerous|Suspicious/, { timeout: 20_000 });
+  await expect(page.getByText(/безопасности/).first()).toBeVisible();   // the recognised text is shown back
+  await expectNoSafeClaim(page);
+});
