@@ -1,10 +1,11 @@
 // UI strings. Kazakh and Russian strings are pending native-speaker review (see docs/STATUS.md).
+import { DICT2 } from "./dict2";
 import type { Lang } from "./types";
 
 type Entry = Record<Lang, string>;
 const d = <T extends Record<string, Entry>>(x: T) => x;
 
-export const DICT = d({
+const BASE = d({
   "brand.slogan": { en: "Think. Verify. Stay protected.", ru: "Сомневайся. Проверяй. Защищайся.", kk: "Күмәндан. Тексер. Қорған." },
   "nav.check": { en: "Check", ru: "Проверить", kk: "Тексеру" },
   "nav.dashboard": { en: "Today", ru: "Сегодня", kk: "Бүгін" },
@@ -131,7 +132,7 @@ export const DICT = d({
   "dash.reviews.cta": { en: "Start review", ru: "Повторить", kk: "Қайталау" },
   "dash.streak": { en: "Day streak", ru: "Дней подряд", kk: "Қатарынан күн" },
   "dash.level": { en: "Level", ru: "Уровень", kk: "Деңгей" },
-  "dash.diag": { en: "Take the 5-minute check to get a learning path made for you.", ru: "Пройдите 5-минутную проверку, чтобы получить личный план обучения.", kk: "Жеке оқу жоспарын алу үшін 5 минуттық тексеруден өтіңіз." },
+  "dash.diag": { en: "Take the short diagnostic to get a learning path made for you.", ru: "Пройдите короткую диагностику, чтобы получить личный план обучения.", kk: "Жеке оқу жоспарын алу үшін қысқа диагностикадан өтіңіз." },
   "dash.diag.cta": { en: "Start the check", ru: "Начать проверку", kk: "Тексеруді бастау" },
   "dash.quests": { en: "Today’s missions", ru: "Задания на сегодня", kk: "Бүгінгі тапсырмалар" },
 
@@ -307,4 +308,5 @@ export const DICT = d({
   "common.skip": { en: "Skip to content", ru: "Перейти к содержимому", kk: "Мазмұнға өту" },
 });
 
+export const DICT = { ...BASE, ...DICT2 };
 export type DictKey = keyof typeof DICT;

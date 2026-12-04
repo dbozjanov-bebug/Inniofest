@@ -3,7 +3,7 @@ import { register, uniqueEmail } from "./helpers";
 
 test("starting check builds a personal path, awards XP once and persists", async ({ page }) => {
   await register(page, uniqueEmail("dx"));
-  await page.goto("/academy/diagnostic");
+  await page.goto("/app/academy/diagnostic");
   await expect(page.getByRole("heading", { name: "Starting check" })).toBeVisible();
 
   // Answer every question (first option each time) through the real UI.
@@ -33,7 +33,7 @@ test("starting check builds a personal path, awards XP once and persists", async
   expect((await (await page.request.get("/api/v1/progress")).json()).level.xp).toBe(30);
 
   // The path is shown on the Academy page.
-  await page.goto("/academy");
+  await page.goto("/app/academy");
   // The top recommendation is featured (and also listed with all lessons).
-  await expect(page.locator(`a[href="/academy/lessons/${path.recommendations[0].lesson_key}"]`).first()).toBeVisible();
+  await expect(page.locator(`a[href="/app/academy/lessons/${path.recommendations[0].lesson_key}"]`).first()).toBeVisible();
 });

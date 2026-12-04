@@ -11,6 +11,7 @@ export async function register(page: Page, email: string, name = "E2E Tester") {
   await page.getByLabel("Name shown in the app").fill(name);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Repeat password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Adult").check();
   await page.getByLabel(/I have read the privacy notice/).check();
   await page.locator("form button[type=submit]").click();

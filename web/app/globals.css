@@ -1,75 +1,123 @@
 @import "tailwindcss";
 
+/*
+ * QORGAN design tokens (v2). Palette from the frontend specification; text variants of the
+ * status colours are darkened so every text pair meets WCAG 2.1 AA (see docs/DESIGN_SYSTEM.md).
+ */
 @theme {
-  --color-ink: #14313a;
-  --color-ink-soft: #3d5862;
-  --color-ink-faint: #576a70;
-  --color-paper: #edf1ef;
-  --color-felt: #fafbfa;
-  --color-line: #cdd8d4;
+  /* brand */
+  --color-brand: #123c38;
+  --color-brand-2: #1f665b;
+  --color-accent: #36a98c;          /* fills, bars, icons — never small text */
+  --color-accent-soft: #e3f3ee;
+  --color-mint: #a8dccb;            /* text on brand surfaces */
+
+  /* neutrals (legacy names kept so every screen reskins at once) */
+  --color-ink: #172321;
+  --color-ink-soft: #4f5f59;
+  --color-ink-faint: #5c6b66;
+  --color-paper: #f5f7f6;
+  --color-felt: #ffffff;
+  --color-line: #e3eae6;
+  --color-line-strong: #7a8c85;     /* form-control borders, ≥3:1 */
+
+  /* evidence highlight */
   --color-mark: #f2c14e;
   --color-mark-soft: #fbe7b2;
-  --color-danger: #a52a21;
-  --color-danger-soft: #f6e1de;
-  --color-caution: #8a5d0c;
-  --color-caution-soft: #f7ecd4;
-  --color-clear: #2f6b5e;
-  --color-clear-soft: #dcebe6;
-  --color-unknown: #5a6670;
-  --color-unknown-soft: #e3e7ea;
-  --color-sky: #2e6f96;
-  --font-sans: "Golos Text", system-ui, sans-serif;
-  --font-serif: "PT Serif", Georgia, serif;
+
+  /* security states: *-fill for icons and bars, plain name for text, *-soft for backgrounds */
+  --color-danger: #b23a3a;
+  --color-danger-fill: #d94c4c;
+  --color-danger-soft: #fbe9e8;
+  --color-caution: #8a5a12;
+  --color-caution-fill: #e4a23d;
+  --color-caution-soft: #fcf1dc;
+  --color-clear: #1f7558;
+  --color-clear-fill: #278767;
+  --color-clear-soft: #e2f2ec;
+  --color-unknown: #4f5f68;
+  --color-unknown-soft: #e8ecee;
+  --color-sky: #2f6c99;             /* links and focus ring */
+  --color-info-fill: #4786b8;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Onest", "Inter", system-ui, sans-serif;
+
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 2rem;
-  --text-3xl: 2.75rem;
-  --radius-field: 0.375rem;
-  --radius-sheet: 0.75rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.375rem;
+
+  --radius-field: 0.625rem;
+  --radius-sheet: 1rem;
+  --shadow-sheet: 0 1px 2px rgb(18 60 56 / 0.05), 0 4px 16px -8px rgb(18 60 56 / 0.08);
 }
 
 html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+body { font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.6; -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01"; }
+h1, h2, h3, h4, .display { font-family: var(--font-display); line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
 p { text-wrap: pretty; }
+.num { font-variant-numeric: tabular-nums; }
 
-:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; border-radius: 6px; }
 ::selection { background: var(--color-mark-soft); }
 
-/* The evidence highlighter: the one bold device in the system. */
+@layer components {
+/* Evidence highlighter: the one bold device. Used only for signals the API returned. */
 .mark-evidence {
-  background: linear-gradient(transparent 12%, var(--color-mark) 12%, var(--color-mark) 88%, transparent 88%);
-  border-radius: 2px;
-  padding: 0 1px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  background: linear-gradient(transparent 10%, var(--color-mark) 10%, var(--color-mark) 90%, transparent 90%);
+  border-radius: 3px; padding: 0 2px;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
 .mark-evidence[data-active="true"] { background: var(--color-mark); outline: 2px solid var(--color-ink); }
-.mark-ref {
-  font-family: var(--font-sans); font-size: 0.68em; font-weight: 700; vertical-align: super;
-  margin-left: 1px; color: var(--color-ink);
+.mark-ref { font-size: 0.66em; font-weight: 700; vertical-align: super; margin-left: 1px; color: var(--color-ink); }
 }
 
+@layer components {
+/* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem;
-  padding: 0 1.1rem; border-radius: var(--radius-field); font-weight: 600; font-size: var(--text-sm);
-  transition: background-color .15s, color .15s; cursor: pointer; }
+  padding: 0 1.15rem; border-radius: var(--radius-field); font-weight: 600; font-size: var(--text-sm);
+  transition: background-color .15s, color .15s, box-shadow .15s; cursor: pointer; white-space: nowrap; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn-primary { background: var(--color-ink); color: var(--color-felt); }
-.btn-primary:hover:not(:disabled) { background: #0c2229; }
-.btn-quiet { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-line); }
-.btn-quiet:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--color-ink-soft); }
+.btn-lg { min-height: 3.25rem; padding: 0 1.5rem; font-size: var(--text-base); }
+.btn-primary { background: var(--color-brand); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-2); }
+.btn-quiet { background: var(--color-felt); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-line-strong); }
+.btn-quiet:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--color-brand); }
+.btn-ghost { background: transparent; color: var(--color-brand); }
+.btn-ghost:hover:not(:disabled) { background: var(--color-accent-soft); }
 .btn-danger { background: var(--color-danger); color: #fff; }
+.btn-icon { min-height: 2.75rem; min-width: 2.75rem; padding: 0; }
 
-.field { width: 100%; background: var(--color-felt); border: 1.5px solid var(--color-line); border-radius: var(--radius-field);
-  padding: .7rem .85rem; font-size: var(--text-base); color: var(--color-ink); }
-.field:focus { border-color: var(--color-ink); outline: 3px solid var(--color-sky); outline-offset: 1px; }
-label.lbl { display: block; font-weight: 600; font-size: var(--text-sm); margin-bottom: .35rem; }
+/* Forms */
+.field { width: 100%; background: var(--color-felt); border: 1px solid var(--color-line-strong); border-radius: var(--radius-field);
+  padding: .7rem .9rem; font-size: var(--text-base); color: var(--color-ink); }
+.field::placeholder { color: var(--color-ink-faint); }
+.field:focus { border-color: var(--color-brand); outline: 3px solid var(--color-sky); outline-offset: 1px; }
+.field[aria-invalid="true"] { border-color: var(--color-danger); }
+.lbl { display: block; font-weight: 600; font-size: var(--text-sm); margin-bottom: .4rem; }
 
-.sheet { background: var(--color-felt); border-radius: var(--radius-sheet); border: 1px solid var(--color-line); }
+/* Surfaces */
+.sheet { background: var(--color-felt); border-radius: var(--radius-sheet); border: 1px solid var(--color-line); box-shadow: var(--shadow-sheet); }
+.tile { display: block; background: var(--color-felt); border-radius: var(--radius-sheet); border: 1px solid var(--color-line);
+  transition: border-color .15s, box-shadow .15s; }
+a.tile:hover, button.tile:hover { border-color: var(--color-brand-2); box-shadow: var(--shadow-sheet); }
 .prose-measure { max-width: 68ch; }
+
+/* Small status label */
+.chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 1.6rem; padding: 0 .6rem; border-radius: 999px;
+  font-size: var(--text-xs); font-weight: 600; background: var(--color-paper); color: var(--color-ink-soft); }
+
+/* Skeleton loader */
+.skeleton { background: linear-gradient(90deg, var(--color-line) 0%, #eef2f0 50%, var(--color-line) 100%); background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite; border-radius: var(--radius-field); }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }

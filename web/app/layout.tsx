@@ -1,10 +1,10 @@
-import "@fontsource/golos-text/400.css";
-import "@fontsource/golos-text/500.css";
-import "@fontsource/golos-text/600.css";
-import "@fontsource/golos-text/700.css";
-import "@fontsource/golos-text/800.css";
-import "@fontsource/pt-serif/400.css";
-import "@fontsource/pt-serif/700.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/onest/600.css";
+import "@fontsource/onest/700.css";
+import "@fontsource/onest/800.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Shell } from "@/components/Shell";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#14313a", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#123c38", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

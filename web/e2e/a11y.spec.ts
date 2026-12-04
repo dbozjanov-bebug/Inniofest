@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/check", "/check/link", "/check/screenshot", "/check/qr", "/academy", "/simulator",
-  "/radar", "/login", "/register", "/privacy-notice", "/leaderboard"];
+const PAGES = ["/", "/app", "/app/scanner", "/app/scanner/link", "/app/scanner/screenshot", "/app/scanner/qr", "/app/academy",
+  "/app/simulator", "/app/challenges", "/app/radar", "/app/radar/KZ-2026-0001", "/login", "/register", "/forgot-password", "/onboarding", "/privacy-notice"];
 
 for (const path of PAGES) {
   test(`no serious accessibility violations on ${path} @mobile`, async ({ page }) => {
@@ -22,8 +22,8 @@ for (const path of PAGES) {
 }
 
 test("keyboard users can reach the checker and see focus", async ({ page }) => {
-  await page.goto("/check");
-  for (let i = 0; i < 25; i++) {
+  await page.goto("/app/scanner");
+  for (let i = 0; i < 40; i++) {
     await page.keyboard.press("Tab");
     if (await page.evaluate(() => document.activeElement?.tagName === "TEXTAREA")) break;
   }

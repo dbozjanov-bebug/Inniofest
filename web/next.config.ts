@@ -22,6 +22,19 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    // Routes before the v2 structure keep working (bookmarks, notifications, the PWA, mobile links).
+    const r = (source: string, destination: string) => ({ source, destination, permanent: true });
+    return [
+      r("/check", "/app/scanner"), r("/check/:p*", "/app/scanner/:p*"),
+      r("/dashboard", "/app"), r("/result", "/app/scanner"),
+      r("/academy/progress", "/app/academy/path"), r("/academy", "/app/academy"), r("/academy/:p*", "/app/academy/:p*"),
+      r("/simulator", "/app/simulator"), r("/simulator/:p*", "/app/simulator/:p*"),
+      r("/radar", "/app/radar"), r("/history", "/app/history"), r("/profile", "/app/profile"),
+      r("/settings/privacy", "/app/settings"), r("/family", "/app/family"),
+      r("/missions", "/app/challenges"), r("/achievements", "/app/challenges"), r("/leaderboard", "/app/challenges"),
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${backend}/api/v1/:path*` }];
   },

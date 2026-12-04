@@ -43,7 +43,7 @@ export function Reports({ canPromote }: { canPromote: boolean }) {
       {open && detail.data && (
         <section className="sheet p-5" aria-label="Report detail">
           <p className="text-xs text-ink-soft">Masked text (viewing is audit-logged). Cluster size: {detail.data.cluster?.size ?? 1}</p>
-          <blockquote className="mt-2 whitespace-pre-wrap font-serif">{detail.data.masked_text}</blockquote>
+          <blockquote className="mt-2 whitespace-pre-wrap">{detail.data.masked_text}</blockquote>
           <label htmlFor="mnote" className="lbl mt-4">Moderator note</label>
           <input id="mnote" className="field" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="mt-3 flex flex-wrap gap-2">
@@ -206,7 +206,7 @@ export function Feedback() {
         <button key="o" type="button" className="text-sky underline" onClick={() => setOpen(f.id)}>Review</button>])} />
       {open && det.data && (
         <section className="sheet space-y-3 p-5">
-          {det.data.masked_text ? <blockquote className="whitespace-pre-wrap font-serif">{det.data.masked_text}</blockquote> : <p className="text-sm text-ink-soft">User did not share text.</p>}
+          {det.data.masked_text ? <blockquote className="whitespace-pre-wrap">{det.data.masked_text}</blockquote> : <p className="text-sm text-ink-soft">User did not share text.</p>}
           {det.data.comment && <p className="text-sm">Comment: {det.data.comment}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-quiet" onClick={() => act(() => api(`/admin/feedback/${open}/review`, { body: { review_status: "reviewed" } }), "Marked reviewed")}>Mark reviewed</button>
@@ -236,7 +236,7 @@ export function Dataset({ canManage }: { canManage: boolean }) {
         {(list.data || []).map((s) => (
           <li key={s.id} className="sheet p-4">
             <p className="text-xs text-ink-soft">{s.language} · {s.source} · annotations: {s.annotations}{s.my_label ? ` · your label: ${s.my_label}` : ""}{s.final_label ? ` · final: ${s.final_label}` : ""}</p>
-            <blockquote className="mt-1 whitespace-pre-wrap font-serif">{s.masked_text}</blockquote>
+            <blockquote className="mt-1 whitespace-pre-wrap">{s.masked_text}</blockquote>
             <div className="mt-3 flex flex-wrap gap-2">
               {!s.my_label && s.status !== "accepted" && ["scam", "legit", "unclear"].map((l) => (
                 <button key={l} type="button" className="btn btn-quiet" onClick={() => act(() => api(`/admin/dataset/${s.id}/annotate`, { body: { label: l } }), "Annotation saved")}>{l}</button>

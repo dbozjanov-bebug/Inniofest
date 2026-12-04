@@ -23,7 +23,7 @@ test("a user report reaches moderation and an admin verifies it", async ({ brows
   // 1. A signed-in user checks a message and reports it with consent.
   const user = await browser.newPage();
   await register(user, uniqueEmail("rep"));
-  await user.goto("/check");
+  await user.goto("/app/scanner");
   await user.getByRole("textbox").first().fill(
     `Dala Bank security: your card is blocked. Tell us the SMS code now, case ${marker}. Call +7 701 555 0199.`);
   await user.getByRole("button", { name: "Check message" }).click();

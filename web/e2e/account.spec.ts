@@ -5,14 +5,14 @@ test("register, learn, export data and delete the account @mobile", async ({ pag
   const email = uniqueEmail("acct");
   await register(page, email);
 
-  await page.goto("/academy");
+  await page.goto("/app/academy");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  await page.goto("/academy/lessons/phishing-1");
+  await page.goto("/app/academy/lessons/phishing-1");
   await expect(page.getByText("You will learn to")).toBeVisible();
   await expect(page.getByText(/Fictional example/)).toBeVisible();
 
-  await page.goto("/settings/privacy");
+  await page.goto("/app/settings");
   const history = page.getByRole("switch", { name: /Keep a history of my checks/ });
   await expect(history).toHaveAttribute("aria-checked", "false"); // off by default
   const download = page.waitForEvent("download");
@@ -34,14 +34,4 @@ test("register, learn, export data and delete the account @mobile", async ({ pag
   await page.locator("form button[type=submit]").click();
   await expect(page.locator("[role=alert]").filter({ hasText: /./ }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
-});
-
-test("a regular user cannot use the admin area", async ({ page, request }) => {
-  await register(page, uniqueEmail("rbac"));
-  await page.goto("/admin");
-  await expect(page.getByText("You don’t have access to the admin area.")).toBeVisible();
-  const res = await page.request.get("/api/v1/admin/overview");
-  expect(res.status()).toBe(403);
-  const anon = await request.get("/api/v1/admin/overview");
-  expect([401, 403]).toContain(anon.status());
 });

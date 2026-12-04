@@ -8,14 +8,14 @@ import type { AnalysisResult, Verdict } from "@/lib/types";
 import { AnnotatedMessage } from "./AnnotatedMessage";
 import { ErrorNote, fmtDate } from "./ui";
 
-const TONE: Record<Verdict, { bar: string; soft: string; text: string }> = {
-  DANGEROUS: { bar: "bg-danger", soft: "bg-danger-soft", text: "text-danger" },
-  SUSPICIOUS: { bar: "bg-caution", soft: "bg-caution-soft", text: "text-caution" },
+export const TONE: Record<Verdict, { bar: string; soft: string; text: string }> = {
+  DANGEROUS: { bar: "bg-danger-fill", soft: "bg-danger-soft", text: "text-danger" },
+  SUSPICIOUS: { bar: "bg-caution-fill", soft: "bg-caution-soft", text: "text-caution" },
   INSUFFICIENT_INFORMATION: { bar: "bg-unknown", soft: "bg-unknown-soft", text: "text-unknown" },
-  NO_OBVIOUS_THREAT_INDICATORS: { bar: "bg-clear", soft: "bg-clear-soft", text: "text-clear" },
+  NO_OBVIOUS_THREAT_INDICATORS: { bar: "bg-clear-fill", soft: "bg-clear-soft", text: "text-clear" },
 };
 
-function VerdictIcon({ v }: { v: Verdict }) {
+export function VerdictIcon({ v }: { v: Verdict }) {
   const common = { width: 28, height: 28, viewBox: "0 0 28 28", "aria-hidden": true, fill: "none", stroke: "currentColor", strokeWidth: 2.6 } as const;
   if (v === "DANGEROUS") return <svg {...common}><path d="M14 3 26 24H2Z" strokeLinejoin="round" /><path d="M14 11v6M14 20v1" /></svg>;
   if (v === "SUSPICIOUS") return <svg {...common}><circle cx="14" cy="14" r="11" /><path d="M14 8v8M14 19v1" /></svg>;
@@ -89,7 +89,7 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
                       <p className="text-sm text-ink-soft">{x.why}</p>
                       {x.spans.length > 0 && (
                         <p className="mt-1 text-sm">
-                          {x.spans.slice(0, 3).map((s, j) => <q key={j} className="mr-2 font-serif">{s.text}</q>)}
+                          {x.spans.slice(0, 3).map((s, j) => <q key={j} className="mr-2">{s.text}</q>)}
                         </p>
                       )}
                     </div>
@@ -120,7 +120,7 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
           <ul className="space-y-3">
             {r.urls.map((u, i) => (
               <li key={i} className="sheet p-4">
-                <p className="break-all font-serif text-[1.05rem]" translate="no">{u.defanged}</p>
+                <p className="break-all text-[1.05rem]" translate="no">{u.defanged}</p>
                 <p className="mt-2 text-sm">
                   {u.is_official ? (
                     <span className="text-clear">{t("result.official")} {u.official_organization}</span>
@@ -171,7 +171,7 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
           <ul className="space-y-2">
             {r.threat_matches.map((m) => (
               <li key={m.id} className="sheet p-4">
-                <Link href={`/radar#${m.id}`} className="font-semibold underline decoration-line underline-offset-4 hover:decoration-ink">{pick(m.title)}</Link>
+                <Link href={`/app/radar#${m.id}`} className="font-semibold underline decoration-line underline-offset-4 hover:decoration-ink">{pick(m.title)}</Link>
                 <p className="mt-1 text-xs text-ink-faint">{m.id} · {t(`radar.status.${m.verification_status}` as never) || m.verification_status}{m.sources[0] ? ` · ${m.sources[0].publisher}` : ""}</p>
               </li>
             ))}
@@ -181,7 +181,7 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
 
       <div className="flex flex-wrap gap-3">
         {r.academy.competency && (
-          <Link href={`/academy?competency=${r.academy.competency}`} className="btn btn-primary">{t("result.learn")}</Link>
+          <Link href={`/app/academy?competency=${r.academy.competency}`} className="btn btn-primary">{t("result.learn")}</Link>
         )}
         {onReset && <button type="button" onClick={onReset} className="btn btn-quiet">{t("result.again")}</button>}
       </div>

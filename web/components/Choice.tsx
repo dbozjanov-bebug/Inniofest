@@ -21,7 +21,7 @@ export function Choice({ name, options, value, onChange, correct, disabled, lege
             <label key={o.id}
               className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-[var(--radius-field)] border-[1.5px] px-4 py-3 ${
                 isRight ? "border-clear bg-clear-soft" : isWrongPick ? "border-danger bg-danger-soft"
-                : value === o.id ? "border-ink bg-felt" : "border-line bg-felt hover:border-ink-soft"} ${disabled ? "cursor-default" : ""}`}>
+                : value === o.id ? "border-brand bg-accent-soft ring-1 ring-brand" : "border-line-strong/40 bg-felt hover:border-brand-2"} ${disabled ? "cursor-default" : ""}`}>
               <input type="radio" name={name} value={o.id} checked={value === o.id} disabled={disabled}
                 onChange={() => onChange(o.id)} className="mt-1 h-4 w-4 accent-[var(--color-ink)]" />
               <span className="flex-1">{pick(o.text)}</span>

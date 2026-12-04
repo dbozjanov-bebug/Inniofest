@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("simulator inbox round can be played, scored and explained", async ({ page }) => {
-  await page.goto("/simulator/inbox");
+  await page.goto("/app/simulator/inbox");
   await expect(page.getByText(/fictional|invented/i).first()).toBeVisible();
   const scam = page.getByRole("radio", { name: "Scam" });
   await expect(scam.first()).toBeVisible();  // wait for the round to be dealt
@@ -18,7 +18,7 @@ test("simulator inbox round can be played, scored and explained", async ({ page 
 });
 
 test("scam radar only shows source-backed records", async ({ page }) => {
-  await page.goto("/radar");
+  await page.goto("/app/radar");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const records = page.locator("article");
   const n = await records.count();

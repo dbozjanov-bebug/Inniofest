@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useApp } from "@/lib/app-context";
+import { Icon, type IconName } from "./Icon";
 
 export function Page({ title, lede, children, wide = false, actions }: {
   title: string; lede?: string; children: React.ReactNode; wide?: boolean; actions?: React.ReactNode;
 }) {
   return (
-    <div className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-3xl"} px-5 py-8 lg:px-10 lg:py-12`}>
+    <div className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-3xl"} px-5 py-7 lg:px-10 lg:py-10`}>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="prose-measure">
-          <h1 className="text-2xl font-bold lg:text-3xl">{title}</h1>
+          <h1 className="text-[1.75rem] font-bold text-brand lg:text-3xl">{title}</h1>
           {lede && <p className="mt-3 text-ink-soft">{lede}</p>}
         </div>
         {actions}
@@ -37,9 +38,36 @@ export function Note({ children, tone = "plain" }: { children: React.ReactNode; 
   );
 }
 
-export function Loading() {
+export function Loading({ rows = 3 }: { rows?: number }) {
   const { t } = useApp();
-  return <p className="py-10 text-ink-faint" aria-live="polite">{t("common.loading")}</p>;
+  return (
+    <div role="status" aria-live="polite" className="space-y-3 py-2">
+      <span className="sr-only">{t("common.loading")}</span>
+      {Array.from({ length: rows }).map((_, i) => <div key={i} className="skeleton h-20" />)}
+    </div>
+  );
+}
+
+export function Empty({ icon = "sparkle", title, text, action }: { icon?: IconName; title: string; text?: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center rounded-[var(--radius-sheet)] border border-dashed border-line-strong/40 bg-felt px-6 py-10 text-center">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-brand"><Icon name={icon} className="h-6 w-6" /></span>
+      <p className="mt-4 font-display text-lg font-bold">{title}</p>
+      {text && <p className="mt-1.5 max-w-md text-sm text-ink-soft">{text}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+export function Stat({ icon, label, value, sub, children }: { icon: IconName; label: string; value: React.ReactNode; sub?: string; children?: React.ReactNode }) {
+  return (
+    <div className="sheet p-5">
+      <dt className="flex items-start gap-2 text-sm leading-snug text-ink-soft"><Icon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-brand-2" />{label}</dt>
+      <dd className="num mt-2 font-display text-3xl font-extrabold text-brand">{value}</dd>
+      {children && <dd className="mt-2">{children}</dd>}
+      {sub && <dd className="mt-1 text-xs text-ink-faint">{sub}</dd>}
+    </div>
+  );
 }
 
 export function NeedSignIn() {
@@ -58,7 +86,7 @@ export function Toggle({ checked, onChange, label, hint, id }: {
   return (
     <div className="flex items-start gap-3 py-3">
       <button id={id} type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-ink" : "bg-line"}`}>
+        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? "bg-brand" : "bg-line"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-felt transition-[left] ${checked ? "left-[22px]" : "left-0.5"}`} />
       </button>
       <label htmlFor={id} className="cursor-pointer">
@@ -76,7 +104,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-[var(--radius-field)] bg-felt p-1 ring-1 ring-line">
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={`min-h-9 rounded-[4px] px-3 text-sm font-medium ${value === o.value ? "bg-ink text-felt" : "text-ink-soft hover:text-ink"}`}>
+          className={`min-h-9 rounded-[8px] px-3 text-sm font-medium ${value === o.value ? "bg-brand text-felt" : "text-ink-soft hover:text-ink"}`}>
           {o.label}
         </button>
       ))}
@@ -89,7 +117,7 @@ export function Meter({ value, label }: { value: number; label: string }) {
   return (
     <div role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}
       className="h-2 w-full overflow-hidden rounded-full bg-line">
-      <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
     </div>
   );
 }

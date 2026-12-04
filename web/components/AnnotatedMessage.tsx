@@ -25,7 +25,7 @@ export function AnnotatedMessage({ text, reasons, active, onActivate }: {
     else runs.push({ text: chars[i], refs: [...cover[i]] });
   }
   return (
-    <blockquote className="font-serif text-[1.15rem] leading-[1.75] whitespace-pre-wrap break-words text-ink">
+    <blockquote className=" text-[1.15rem] leading-[1.75] whitespace-pre-wrap break-words text-ink">
       {runs.map((run, i) => {
         if (!run.refs.length) return <span key={i}>{run.text}</span>;
         const isActive = active !== null && run.refs.includes(active);

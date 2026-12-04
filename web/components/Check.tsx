@@ -7,6 +7,7 @@ import { api, ApiError } from "@/lib/api";
 import { errText, useApp } from "@/lib/app-context";
 import type { DictKey } from "@/lib/dict";
 import type { AnalysisResult, Lang } from "@/lib/types";
+import { Icon, type IconName } from "./Icon";
 import { ResultView } from "./ResultView";
 import { ErrorNote } from "./ui";
 
@@ -17,32 +18,49 @@ const EXAMPLE: Record<Lang, string> = {
   en: "Hello! This is Dala Bank security. A suspicious payment of 148,000 ₸ was made with your card. To cancel it, tell us the SMS code or open dala-bank-secure.top within 10 minutes.",
 };
 
-const MODES: { href: string; key: DictKey }[] = [
-  { href: "/check", key: "check.mode.text" },
-  { href: "/check/screenshot", key: "check.mode.screenshot" },
-  { href: "/check/link", key: "check.mode.link" },
-  { href: "/check/qr", key: "check.mode.qr" },
+const MODES: { href: string; key: DictKey; icon: IconName }[] = [
+  { href: "/app/scanner", key: "check.mode.text", icon: "message" },
+  { href: "/app/scanner/screenshot", key: "check.mode.screenshot", icon: "image" },
+  { href: "/app/scanner/link", key: "check.mode.link", icon: "link" },
+  { href: "/app/scanner/qr", key: "check.mode.qr", icon: "qr" },
 ];
-
-export function remember(r: AnalysisResult) {
-  try { sessionStorage.setItem("qorgan_last", JSON.stringify(r)); } catch { /* storage full or disabled */ }
-}
 
 export function ModeTabs() {
   const { t } = useApp();
   const path = usePathname();
   return (
-    <nav aria-label={t("nav.check")} className="mb-6 flex flex-wrap gap-1 border-b border-line">
-      {MODES.map((m) => {
-        const active = path === m.href || (m.href === "/check" && path === "/");
-        return (
-          <Link key={m.href} href={m.href} aria-current={active ? "page" : undefined}
-            className={`-mb-px min-h-11 border-b-[3px] px-3 pt-2.5 text-sm font-medium ${active ? "border-ink text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}>
-            {t(m.key)}
-          </Link>
-        );
-      })}
+    <nav aria-label={t("nav.scanner")} className="mb-5">
+      <div className="grid grid-cols-2 gap-1 rounded-[var(--radius-field)] bg-felt p-1 ring-1 ring-line sm:inline-flex">
+        {MODES.map((m) => {
+          const active = path === m.href || (m.href === "/app/scanner" && path === "/share");
+          return (
+            <Link key={m.href} href={m.href} aria-current={active ? "page" : undefined}
+              className={`flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[8px] px-4 text-sm font-semibold sm:flex-none ${active ? "bg-brand text-white" : "text-ink-soft hover:bg-paper hover:text-ink"}`}>
+              <Icon name={m.icon} className="h-4 w-4" />{t(m.key)}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
+  );
+}
+
+/** The scanner workspace: one focused card per input type, result underneath. */
+export function ScannerPage({ children, note }: { children: React.ReactNode; note?: string }) {
+  const { t } = useApp();
+  return (
+    <div className="mx-auto w-full max-w-5xl px-5 py-7 lg:px-10 lg:py-10">
+      <header className="mb-6">
+        <h1 className="flex items-center gap-3 text-[1.75rem] font-bold text-brand lg:text-3xl">
+          <span className="grid h-10 w-10 place-items-center rounded-[var(--radius-field)] bg-brand text-mint"><Icon name="scan" /></span>
+          {t("scan2.title")}
+        </h1>
+        <p className="mt-2 text-ink-soft">{t("scan2.sub")}</p>
+      </header>
+      <ModeTabs />
+      {note && <p className="mb-4 flex items-start gap-2 text-sm text-ink-soft"><Icon name="lock" className="mt-0.5 h-4 w-4 shrink-0 text-brand-2" />{note}</p>}
+      {children}
+    </div>
   );
 }
 
@@ -58,7 +76,6 @@ export function useRunner() {
     try {
       const r = await fn();
       setResult(r);
-      remember(r);
       requestAnimationFrame(() => resultRef.current?.focus());
     } catch (e) {
       setErr(errText(t, e instanceof ApiError ? e.code : "generic"));
@@ -73,7 +90,7 @@ export function ResultSlot({ result, onReset, resultRef }: { result: AnalysisRes
   const { t } = useApp();
   if (!result) return null;
   return (
-    <div ref={resultRef} tabIndex={-1} aria-label={t("result.title")} className="mt-10 outline-none">
+    <div ref={resultRef} tabIndex={-1} aria-label={t("result.title")} className="mt-8 scroll-mt-20 outline-none">
       <ResultView r={result} onReset={onReset} />
     </div>
   );
@@ -84,7 +101,7 @@ function SaveToggle({ save, setSave }: { save: boolean; setSave: (v: boolean) =>
   if (!user) return null;
   return (
     <label className="flex items-center gap-2 text-sm text-ink-soft">
-      <input type="checkbox" className="h-4 w-4 accent-[var(--color-ink)]" checked={save} onChange={(e) => setSave(e.target.checked)} />
+      <input type="checkbox" className="h-4 w-4 accent-[var(--color-brand)]" checked={save} onChange={(e) => setSave(e.target.checked)} />
       {t("check.save")}
     </label>
   );
@@ -97,17 +114,30 @@ export function TextChecker({ initialText = "" }: { initialText?: string }) {
   const [msgs, setMsgs] = useState<{ text: string; sender: "other" | "me" }[]>([{ text: "", sender: "other" }, { text: "", sender: "me" }]);
   const [channel, setChannel] = useState("other");
   const [save, setSave] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
   const { result, setResult, err, busy, run, resultRef } = useRunner();
   useEffect(() => { if (initialText) setText(initialText); }, [initialText]);
 
+  async function paste() {
+    setHint(null);
+    try {
+      const v = await navigator.clipboard.readText();
+      if (v) { setText(v.slice(0, 8000)); setResult(null); }
+    } catch {
+      setHint(t("scan2.paste.denied"));
+      document.getElementById("msg")?.focus();
+    }
+  }
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    setHint(null);
     if (mode === "text") {
-      if (!text.trim()) return;
+      if (!text.trim()) { setHint(t("scan2.empty")); document.getElementById("msg")?.focus(); return; }
       run(() => api("/analyze/text", { body: { text, lang, channel, save_to_history: save } }));
     } else {
       const m = msgs.filter((x) => x.text.trim());
-      if (!m.length) return;
+      if (!m.length) { setHint(t("scan2.empty")); return; }
       run(() => api("/analyze/conversation", { body: { messages: m, lang, channel, save_to_history: save } }));
     }
   };
@@ -115,20 +145,28 @@ export function TextChecker({ initialText = "" }: { initialText?: string }) {
 
   return (
     <>
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="sheet space-y-5 p-5 lg:p-7" aria-busy={busy}>
         <div role="radiogroup" aria-label={t("check.mode.text")} className="flex gap-4 text-sm">
           {(["text", "conversation"] as const).map((m) => (
             <label key={m} className="flex items-center gap-1.5">
-              <input type="radio" name="mode" className="accent-[var(--color-ink)]" checked={mode === m} onChange={() => setMode(m)} />
+              <input type="radio" name="mode" className="h-4 w-4 accent-[var(--color-brand)]" checked={mode === m} onChange={() => setMode(m)} />
               {t(m === "text" ? "check.mode.text" : "check.mode.conversation")}
             </label>
           ))}
         </div>
         {mode === "text" ? (
           <div>
-            <label htmlFor="msg" className="sr-only">{t("check.placeholder")}</label>
-            <textarea id="msg" value={text} onChange={(e) => setText(e.target.value)} maxLength={8000} rows={7}
-              placeholder={t("check.placeholder")} className="field resize-y font-serif text-[1.1rem] leading-relaxed" />
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <label htmlFor="msg" className="lbl mb-0">{t("check.placeholder")}</label>
+              <div className="flex gap-1">
+                <button type="button" onClick={paste} className="btn btn-ghost min-h-9 px-3"><Icon name="paste" className="h-4 w-4" />{t("scan2.paste")}</button>
+                <button type="button" onClick={() => { setText(""); setResult(null); setHint(null); }} disabled={!text} className="btn btn-ghost min-h-9 px-3"><Icon name="close" className="h-4 w-4" />{t("scan2.clear")}</button>
+              </div>
+            </div>
+            <textarea id="msg" value={text} onChange={(e) => { setText(e.target.value); setHint(null); }} maxLength={8000} rows={8}
+              aria-describedby="msg-count" aria-invalid={!!hint && !text.trim()}
+              placeholder={t("check.placeholder")} className="field resize-y text-[1.05rem] leading-relaxed" />
+            <p id="msg-count" className="num mt-1 text-right text-xs text-ink-faint">{text.length.toLocaleString()} / 8 000 {t("scan2.chars")}</p>
           </div>
         ) : (
           <ol className="space-y-3">
@@ -148,7 +186,7 @@ export function TextChecker({ initialText = "" }: { initialText?: string }) {
                   </div>
                   <textarea aria-label={`${t("check.placeholder")} ${i + 1}`} rows={2} maxLength={4000} value={m.text}
                     onChange={(e) => setMsgs(msgs.map((x, j) => j === i ? { ...x, text: e.target.value } : x))}
-                    className={`field font-serif ${m.sender === "me" ? "bg-paper" : ""}`} />
+                    className={`field ${m.sender === "me" ? "bg-paper" : ""}`} />
                 </div>
               </li>
             ))}
@@ -157,17 +195,22 @@ export function TextChecker({ initialText = "" }: { initialText?: string }) {
             )}
           </ol>
         )}
-        <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <div>
             <label htmlFor="channel" className="lbl">{t("check.channel")}</label>
-            <select id="channel" value={channel} onChange={(e) => setChannel(e.target.value)} className="field w-auto py-2">
+            <select id="channel" value={channel} onChange={(e) => setChannel(e.target.value)} className="field w-auto py-2" aria-describedby="channel-note">
               {channels.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </div>
           <SaveToggle save={save} setSave={setSave} />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn btn-primary min-w-44" disabled={busy}>{busy ? t("check.checking") : t("check.submit")}</button>
+        <p id="channel-note" className="-mt-2 text-xs text-ink-faint">{t("scan2.channel.note")}</p>
+        {hint && <p role="alert" className="text-sm font-medium text-danger">{hint}</p>}
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+          <button type="submit" className="btn btn-primary btn-lg min-w-52" disabled={busy}>
+            {busy && <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+            {busy ? t("scan2.busy") : t("check.submit")}
+          </button>
           {mode === "text" && (
             <button type="button" className="btn btn-quiet" onClick={() => { setText(EXAMPLE[lang]); setResult(null); }}>{t("check.example")}</button>
           )}
@@ -180,23 +223,57 @@ export function TextChecker({ initialText = "" }: { initialText?: string }) {
   );
 }
 
-export function FileField({ id, label, file, setFile, accept = "image/png,image/jpeg,image/webp", capture }: {
+const TYPES = ["image/png", "image/jpeg", "image/webp"];
+const MAX = 8 * 1024 * 1024;
+
+export function FileField({ id, label, file, setFile, accept = TYPES.join(","), capture }: {
   id: string; label: string; file: File | null; setFile: (f: File | null) => void; accept?: string; capture?: boolean;
 }) {
+  const { t } = useApp();
   const [preview, setPreview] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
+  const [bad, setBad] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!file) { setPreview(null); return; }
     const u = URL.createObjectURL(file);
     setPreview(u);
     return () => URL.revokeObjectURL(u);
   }, [file]);
+  function take(f: File | null | undefined) {
+    setBad(null);
+    if (!f) return;
+    if (!TYPES.includes(f.type)) { setBad(t("scan2.badtype")); return; }
+    if (f.size > MAX) { setBad(t("scan2.toobig")); return; }
+    setFile(f);
+  }
   return (
     <div>
-      <label htmlFor={id} className="lbl">{label}</label>
-      <input id={id} type="file" accept={accept} {...(capture ? { capture: "environment" } : {})}
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        className="block w-full text-sm file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-[var(--radius-field)] file:border-0 file:bg-ink file:px-4 file:font-semibold file:text-felt" />
-      {preview && <img src={preview} alt="" className="mt-3 max-h-72 rounded-[var(--radius-field)] border border-line object-contain" />}
+      <p id={`${id}-label`} className="lbl">{label}</p>
+      {file && preview ? (
+        <div className="flex flex-wrap items-start gap-4 rounded-[var(--radius-field)] border border-line bg-paper p-3">
+          <img src={preview} alt="" className="max-h-64 max-w-full rounded-[8px] border border-line object-contain" />
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="truncate font-medium">{file.name}</p>
+            <p className="text-ink-faint">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+            <button type="button" className="btn btn-quiet mt-3 min-h-9" onClick={() => { setFile(null); if (input.current) input.current.value = ""; }}>
+              <Icon name="close" className="h-4 w-4" />{t("scan2.remove")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+          onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}
+          className={`flex flex-col items-center rounded-[var(--radius-sheet)] border-2 border-dashed px-6 py-10 text-center transition-colors ${over ? "border-brand bg-accent-soft" : "border-line-strong/50 bg-paper"}`}>
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-felt text-brand ring-1 ring-line"><Icon name="upload" /></span>
+          <p className="mt-3 font-medium">{t("scan2.drop")}</p>
+          <p className="mt-1 text-sm text-ink-faint">{t("scan2.formats")}</p>
+          <label htmlFor={id} className="btn btn-primary mt-4 cursor-pointer">{t("scan2.choose")}</label>
+        </div>
+      )}
+      <input ref={input} id={id} type="file" accept={accept} aria-labelledby={`${id}-label`} {...(capture ? { capture: "environment" } : {})}
+        onChange={(e) => take(e.target.files?.[0])} className="sr-only" />
+      {bad && <p role="alert" className="mt-2 text-sm font-medium text-danger">{bad}</p>}
     </div>
   );
 }
