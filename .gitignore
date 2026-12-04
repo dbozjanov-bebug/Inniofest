@@ -24,3 +24,4 @@ mobile/android/*/build/
 mobile/android/.kotlin/
 mobile/ios/.build/
 mobile/ios/reference/.pytest_cache/
+backups/

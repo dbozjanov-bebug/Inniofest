@@ -13,4 +13,6 @@ include(":core")
 // machines without one can still build and test :core.
 val sdkConfigured = System.getenv("ANDROID_HOME") != null || System.getenv("ANDROID_SDK_ROOT") != null ||
     file("local.properties").takeIf { it.exists() }?.readText()?.contains("sdk.dir") == true
-if (sdkConfigured) include(":app") else include(":appcheck") // type-check only, see appcheck/build.gradle.kts
+if (sdkConfigured) include(":app")
+// Always included: type-checks app/ without the SDK and enforces the manifest permission policy.
+include(":appcheck")

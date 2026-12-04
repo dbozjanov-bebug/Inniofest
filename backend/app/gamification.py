@@ -14,8 +14,18 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .models import (
-    BadgeAward, CompetencyState, LearningAttempt, LessonCompletion, Notification,
-    QuestClaim, SimulatorAttempt, Streak, User, UserPreferences, XPEvent, utcnow,
+    BadgeAward,
+    CompetencyState,
+    LearningAttempt,
+    LessonCompletion,
+    Notification,
+    QuestClaim,
+    SimulatorAttempt,
+    Streak,
+    User,
+    UserPreferences,
+    XPEvent,
+    utcnow,
 )
 
 # Kazakhstan has used a single time zone (UTC+5) since 1 March 2024.

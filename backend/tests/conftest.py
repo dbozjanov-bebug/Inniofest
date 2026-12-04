@@ -10,11 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("QORGAN_ENV", "test")
 os.environ["QORGAN_REDIS_URL"] = ""
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from app.detection.fetcher import LiveResult  # noqa: E402
-from app.main import create_app  # noqa: E402
-from app.security import limiter  # noqa: E402
+from app.detection.fetcher import LiveResult
+from app.main import create_app
+from app.security import limiter
 
 
 def fake_fetch(url: str) -> LiveResult:

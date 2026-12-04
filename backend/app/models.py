@@ -16,11 +16,11 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
-    Index,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -49,7 +49,7 @@ class User(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
     last_login_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
 
-    preferences: Mapped["UserPreferences"] = relationship(
+    preferences: Mapped[UserPreferences] = relationship(
         back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
 

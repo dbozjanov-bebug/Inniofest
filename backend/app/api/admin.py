@@ -14,16 +14,31 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, status
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, ValidationError
 from sqlalchemy import func, or_, select
 
 from .. import reports as rsvc
 from ..intel_db import CONTACT_REVIEW_DAYS, DbIntel, contact_dict, threat_dict
 from ..learning.content import validate_item
 from ..models import (
-    ROLES, Analysis, AnalysisFeedback, AuditLog, CompetencyState, ContentItem, DatasetAnnotation, DatasetSample,
-    LearningAttempt, MaliciousIndicator, OfficialContact, OfficialDomain, Report, ReportCluster, SecurityEvent,
-    ThreatRecord, User, utcnow,
+    ROLES,
+    Analysis,
+    AnalysisFeedback,
+    AuditLog,
+    CompetencyState,
+    ContentItem,
+    DatasetAnnotation,
+    DatasetSample,
+    LearningAttempt,
+    MaliciousIndicator,
+    OfficialContact,
+    OfficialDomain,
+    Report,
+    ReportCluster,
+    SecurityEvent,
+    ThreatRecord,
+    User,
+    utcnow,
 )
 from ..security import audit, decrypt, encrypt, log_security, require_permission
 from .common import DB, bad_request
@@ -369,7 +384,7 @@ class ContentIn(BaseModel):
 def create_content(body: ContentIn, user: perm("content:write"), request: Request, db: DB):
     try:
         data = validate_item(body.kind, body.data)
-    except Exception as e:  # pydantic ValidationError or ValueError
+    except (ValidationError, ValueError, KeyError, TypeError) as e:
         raise bad_request(f"invalid_content: {str(e)[:500]}", status.HTTP_422_UNPROCESSABLE_CONTENT) from None
     key = data.get("key") or data.get("id")
     if db.scalar(select(ContentItem.id).where(ContentItem.kind == body.kind, ContentItem.key == key)):
@@ -397,7 +412,7 @@ def update_content(item_id: str, body: ContentUpdate, user: perm("content:write"
     if body.data is not None:
         try:
             data = validate_item(c.kind, body.data)
-        except Exception as e:
+        except (ValidationError, ValueError, KeyError, TypeError) as e:
             raise bad_request(f"invalid_content: {str(e)[:500]}", status.HTTP_422_UNPROCESSABLE_CONTENT) from None
         if (data.get("key") or data.get("id")) != c.key:
             raise bad_request("key_is_immutable", status.HTTP_422_UNPROCESSABLE_CONTENT)

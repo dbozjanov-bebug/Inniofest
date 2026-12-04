@@ -198,7 +198,7 @@ def due_reviews(db: Session, user_id: str, now: dt.datetime | None = None, limit
                                .group_by(LearningAttempt.item_key)).all())
         tags = st.mistake_tags or {}
 
-        def rank(p):
+        def rank(p, tags=tags, seen=seen):
             k = p[0]
             plain = k.removeprefix("dx:")
             return (0 if (k in tags or plain in tags) else 1,

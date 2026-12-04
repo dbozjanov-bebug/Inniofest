@@ -15,8 +15,15 @@ from sqlalchemy.orm import Session
 
 from . import gamification as gm
 from .models import (
-    CompetencyState, FamilyGroup, FamilyMember, LessonCompletion, Notification, Streak, User,
-    UserPreferences, utcnow,
+    CompetencyState,
+    FamilyGroup,
+    FamilyMember,
+    LessonCompletion,
+    Notification,
+    Streak,
+    User,
+    UserPreferences,
+    utcnow,
 )
 
 MAX_MEMBERS = 8

@@ -134,7 +134,7 @@ def _tls_info(resp) -> dict | None:
             "valid_days": int((not_after - not_before) / 86400),
             "tls_version": sock.version(),
         }
-    except Exception:
+    except (OSError, AttributeError, ValueError, KeyError, TypeError):  # ssl.SSLError is an OSError; TLS info is best-effort
         return None
 
 

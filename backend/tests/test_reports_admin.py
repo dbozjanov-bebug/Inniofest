@@ -178,7 +178,7 @@ def test_family_privacy(make_api):
 
 
 def test_retention_purge(db):
-    from app.models import AnalysisHistory, Analysis, User
+    from app.models import Analysis, AnalysisHistory, User
     from app.retention import purge
     u = User(email="r@example.com", password_hash="x", display_name="R")
     db.add(u)

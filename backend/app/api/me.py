@@ -9,8 +9,19 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select
 
 from ..models import (
-    AnalysisFeedback, AnalysisHistory, BadgeAward, CompetencyState, FamilyMember, LessonCompletion,
-    Notification, Report, SimulatorAttempt, Streak, User, XPEvent, utcnow,
+    AnalysisFeedback,
+    AnalysisHistory,
+    BadgeAward,
+    CompetencyState,
+    FamilyMember,
+    LessonCompletion,
+    Notification,
+    Report,
+    SimulatorAttempt,
+    Streak,
+    User,
+    XPEvent,
+    utcnow,
 )
 from ..security import CurrentUser, audit, clear_session_cookies, decrypt, verify_password
 from .common import DB, bad_request

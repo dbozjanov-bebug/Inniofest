@@ -32,7 +32,7 @@ FREE_HOSTING = {
 RISKY_TLDS = {
     "top", "xyz", "click", "icu", "buzz", "rest", "cfd", "sbs", "monster", "quest", "cyou", "bond",
     "lol", "mom", "tk", "ml", "ga", "cf", "gq", "support", "help", "live", "vip", "win", "work",
-    "site", "online", "shop", "store", "fun", "space", "website", "click",
+    "site", "online", "shop", "store", "fun", "space", "website",
 }
 EXEC_EXT = re.compile(r"\.(?:apk|xapk|exe|scr|msi|bat|cmd|jar|js|vbs|ps1|dmg|pkg)(?:$|[?#])", re.I)
 LURE_WORDS = re.compile(

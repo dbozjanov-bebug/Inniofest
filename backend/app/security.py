@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import hmac
+import logging
 import secrets
 import threading
 import time
@@ -29,6 +30,8 @@ _ph = PasswordHasher(time_cost=3, memory_cost=64 * 1024, parallelism=2)
 # Pre-computed hash used to equalise timing when the account does not exist (T16).
 _DUMMY_HASH = _ph.hash("qorgan-dummy-password-for-timing")
 
+
+log = logging.getLogger("qorgan.security")
 
 # --------------------------------------------------------------------------- passwords
 def hash_password(password: str) -> str:
@@ -222,7 +225,8 @@ class RateLimiter:
 
                 self._redis = redis.Redis.from_url(url, socket_timeout=0.5)
                 self._redis.ping()
-            except Exception:  # Redis unavailable: degrade to local limiter, never fail open
+            except Exception:  # noqa: BLE001 - any Redis/import failure: degrade to the local limiter, never fail open
+                log.warning("Redis unavailable at start-up; using the in-process rate limiter")
                 self._redis = None
 
     def hit(self, key: str, limit: int, window_s: int) -> bool:
@@ -238,8 +242,8 @@ class RateLimiter:
                 pipe.expire(rkey, window_s)
                 _, _, count, _ = pipe.execute()
                 return int(count) <= limit
-            except Exception:
-                pass
+            except Exception:  # noqa: BLE001 - a Redis outage must not disable limiting
+                log.warning("Redis rate-limit call failed; falling back to the in-process limiter")
         with self._lock:
             q = self._local[key]
             while q and q[0] <= now - window_s:

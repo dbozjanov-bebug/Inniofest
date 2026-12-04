@@ -1,0 +1,17 @@
+target-version = "py312"
+line-length = 120
+
+[lint]
+# Correctness, security and hygiene. Style is not enforced beyond import order.
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "S", "BLE", "PLE", "RUF100"]
+ignore = [
+  "S101",  # assert is how pytest tests are written
+  "S311",  # random is used for non-security choices (quiz order, examples), never for secrets
+  "B008",  # FastAPI dependency injection uses calls in defaults by design
+  "UP017", # datetime.UTC alias: keep the explicit timezone.utc spelling where used
+]
+# Note: timestamps are stored as naive UTC on purpose (see app.models.utcnow), so the
+# flake8-datetimez (DTZ) rules are not enabled.
+
+[lint.per-file-ignores]
+"tests/*" = ["S104", "S105", "S106", "S107", "S108", "S608"]  # test passwords, SSRF tests on 0.0.0.0, SQL over inspector table names

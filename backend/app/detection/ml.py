@@ -76,7 +76,7 @@ class ScamModel:
         return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, z))))
 
     @classmethod
-    def load(cls, directory: Path = MODEL_DIR) -> "ScamModel | None":
+    def load(cls, directory: Path = MODEL_DIR) -> ScamModel | None:
         wpath, ipath = directory / "weights.npz", directory / "model.json"
         if not wpath.exists() or not ipath.exists():
             return None

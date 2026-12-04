@@ -9,14 +9,22 @@ from __future__ import annotations
 
 import hashlib
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Protocol
+from typing import Protocol
 
 from . import fetcher as fetcher_mod
 from .entities import extract_entities, extract_urls
 from .explain_texts import (
-    CATEGORY_TEXT, GENERIC_ACTIONS, MANIPULATION_TEXT, NOTES_TEXT, PLAYBOOKS, SIGNAL_TEXT,
-    UNCERTAINTY_TEXT, URL_SIGNAL_TEXT, VERDICT_TEXT,
+    CATEGORY_TEXT,
+    GENERIC_ACTIONS,
+    MANIPULATION_TEXT,
+    NOTES_TEXT,
+    PLAYBOOKS,
+    SIGNAL_TEXT,
+    UNCERTAINTY_TEXT,
+    URL_SIGNAL_TEXT,
+    VERDICT_TEXT,
 )
 from .langid import identify
 from .lexicon import STAGE_OF_SIGNAL

@@ -125,14 +125,14 @@ def test_role_change_logged(make_api):
 
 
 def test_bootstrap_rejects_admin_email_that_login_would_refuse(monkeypatch):
+    import dataclasses
+
     import pytest
+
+    import app.main as main_mod
     from app.config import get_settings
     from app.db import SessionLocal
     from app.main import bootstrap
-
-    import dataclasses
-
-    import app.main as main_mod
 
     s = dataclasses.replace(get_settings(), bootstrap_admin_email="admin@qorgan.local",
                             bootstrap_admin_password="Steppe-Kestrel-Night-2026")

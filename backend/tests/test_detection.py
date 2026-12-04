@@ -43,7 +43,7 @@ def _check_spans(r):
 
 
 @pytest.mark.parametrize("text", [t for _, t in SCAMS] + LEGIT + [
-    "Ваш​а к​арта забл​окирована, сообщите к о д",
+    "Ваш\u200bа к\u200bарта забл\u200bокирована, сообщите к о д",
     "Вaшa кaртa зaблoкирoвaнa",  # Latin homoglyphs inside Cyrillic words
     "😀 Срочно!!! Продиктуйте код 🙏🏽 из СМС",
 ])
@@ -66,7 +66,7 @@ def test_short_text_is_insufficient_information():
 
 def test_obfuscation_zero_width_and_homoglyphs():
     plain = "Продиктуйте код из СМС, служба безопасности банка, срочно"
-    obf = "Пр​одикт​уйте кoд из CМC, слyжба безопасности банка, срочно"
+    obf = "Пр\u200bодикт\u200bуйте кoд из CМC, слyжба безопасности банка, срочно"
     a, b = analyze_text(plain, INTEL), analyze_text(obf, INTEL)
     assert a["verdict"] == b["verdict"] == "DANGEROUS"
 
@@ -119,7 +119,7 @@ def test_uncertainty_and_not_probability_note():
 
 
 def test_normalize_offsets_roundtrip():
-    s = "Ка​рта 🙂 kaspi"
+    s = "Ка\u200bрта 🙂 kaspi"
     nt = normalize(s)
     for view in (nt.cyr, nt.tr, nt.lat):
         assert len(view.starts) == len(view.text)

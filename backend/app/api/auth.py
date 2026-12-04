@@ -14,8 +14,18 @@ from sqlalchemy import func, select
 
 from ..models import SecurityEvent, SessionToken, User, UserPreferences, utcnow
 from ..security import (
-    OptionalAuth, audit, clear_session_cookies, create_session, hash_password, limiter, log_security,
-    password_problems, rate_limit, set_session_cookies, sha256, verify_password,
+    OptionalAuth,
+    audit,
+    clear_session_cookies,
+    create_session,
+    hash_password,
+    limiter,
+    log_security,
+    password_problems,
+    rate_limit,
+    set_session_cookies,
+    sha256,
+    verify_password,
 )
 from .common import DB, Lang, bad_request
 

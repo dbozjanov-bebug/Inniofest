@@ -3,7 +3,7 @@
 @theme {
   --color-ink: #14313a;
   --color-ink-soft: #3d5862;
-  --color-ink-faint: #6b828a;
+  --color-ink-faint: #576a70;
   --color-paper: #edf1ef;
   --color-felt: #fafbfa;
   --color-line: #cdd8d4;
@@ -65,7 +65,7 @@ p { text-wrap: pretty; }
 
 .field { width: 100%; background: var(--color-felt); border: 1.5px solid var(--color-line); border-radius: var(--radius-field);
   padding: .7rem .85rem; font-size: var(--text-base); color: var(--color-ink); }
-.field:focus { border-color: var(--color-ink); outline: none; box-shadow: 0 0 0 3px #2e6f9633; }
+.field:focus { border-color: var(--color-ink); outline: 3px solid var(--color-sky); outline-offset: 1px; }
 label.lbl { display: block; font-weight: 600; font-size: var(--text-sm); margin-bottom: .35rem; }
 
 .sheet { background: var(--color-felt); border-radius: var(--radius-sheet); border: 1px solid var(--color-line); }

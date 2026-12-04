@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from .. import reports as svc
 from ..detection.pipeline import PipelineOptions, analyze_text
-from ..intel_db import threat_dict, contact_dict
+from ..intel_db import contact_dict, threat_dict
 from ..models import OfficialContact, Report, ThreatRecord
 from ..security import CurrentUser, audit, rate_limit
 from .common import DB, Intel, Lang, bad_request
