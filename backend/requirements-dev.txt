@@ -1,4 +1,4 @@
--r requirements.txt
+-r requirements.lock
 pytest==9.1.1
 httpx==0.29.0
 pip-audit>=2.7

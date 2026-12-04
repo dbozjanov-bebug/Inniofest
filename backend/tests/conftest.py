@@ -22,10 +22,28 @@ def fake_fetch(url: str) -> LiveResult:
     return LiveResult(ok=False, error="network_disabled_in_tests")
 
 
+# Default: in-memory SQLite. Set QORGAN_TEST_DATABASE_URL to run the suite against
+# PostgreSQL (CI does), which enforces column lengths and types SQLite ignores.
+TEST_DB = os.getenv("QORGAN_TEST_DATABASE_URL", "sqlite://")
+
+
+def _reset_db(url: str) -> None:
+    if url.startswith("sqlite"):
+        return  # a fresh in-memory database per app
+    from sqlalchemy import create_engine
+
+    from app.db import Base
+
+    eng = create_engine(url)
+    Base.metadata.drop_all(eng)
+    eng.dispose()
+
+
 @pytest.fixture()
 def app():
     limiter().reset()
-    a = create_app("sqlite://")
+    _reset_db(TEST_DB)
+    a = create_app(TEST_DB)
     a.state.fetcher = fake_fetch
     return a
 

@@ -194,7 +194,7 @@ class OfficialContact(Base):
     __tablename__ = "official_contacts"
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     organization: Mapped[dict] = mapped_column(JSON)
-    kind: Mapped[str] = mapped_column(String(10))  # phone|url|email
+    kind: Mapped[str] = mapped_column(String(16))  # phone|url|email|instruction
     value: Mapped[str] = mapped_column(String(200))
     purpose: Mapped[dict] = mapped_column(JSON)
     categories: Mapped[list] = mapped_column(JSON, default=list)
