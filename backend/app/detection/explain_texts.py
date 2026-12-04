@@ -164,6 +164,7 @@ URL_SIGNAL_TEXT: dict[str, dict[str, str]] = {
     "lookalike_official": {"en": "Looks like an official site but is a different domain", "ru": "Похож на официальный сайт, но это другой домен", "kk": "Ресми сайтқа ұқсайды, бірақ басқа домен"},
     "typosquat_official": {"en": "Misspelled version of an official domain", "ru": "Искажённое написание официального домена", "kk": "Ресми доменнің бұрмаланған жазылуы"},
     "brand_not_official": {"en": "Contains a brand name but is not that brand’s domain", "ru": "Содержит название бренда, но не его домен", "kk": "Бренд атауы бар, бірақ оның домені емес"},
+    "brand_lookalike": {"en": "Contains a look-alike of a brand name but is not that brand’s domain", "ru": "Содержит имя, похожее на бренд, но это не его домен", "kk": "Брендке ұқсас атау бар, бірақ оның домені емес"},
     "url_shortener": {"en": "Shortened link hides the destination", "ru": "Короткая ссылка скрывает адрес назначения", "kk": "Қысқартылған сілтеме мекенжайды жасырады"},
     "free_hosting": {"en": "Hosted on a free platform often used for quick fake pages", "ru": "Размещён на бесплатном хостинге, где часто делают одноразовые страницы", "kk": "Жалған беттер жиі жасалатын тегін хостингте орналасқан"},
     "risky_tld": {"en": "Domain ending is frequently abused", "ru": "Доменная зона часто используется злоумышленниками", "kk": "Домен аймағын алаяқтар жиі пайдаланады"},

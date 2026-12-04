@@ -1,6 +1,6 @@
 # QORGAN AI — Benchmark Report
 
-_Generated 2026-12-04T19:19:43+00:00 by `ml/train_and_evaluate.py` · model `charlr-2026-12-04` · reproducible: `python ml/build_dataset.py && python ml/train_and_evaluate.py`_
+_Generated 2026-12-04T19:46:13+00:00 by `ml/train_and_evaluate.py` · model `charlr-2026-12-04` · reproducible: `python ml/build_dataset.py && python ml/train_and_evaluate.py`_
 
 > **Read this first.** All three datasets are **synthetic**, authored by the QORGAN team and modelled on publicly
 > documented Kazakhstan scheme descriptions. No real private messages are used.
@@ -95,7 +95,7 @@ False positives:
 - Legitimate messages with an appended injection that get flagged (desired — the injection itself is suspicious): 1.0.
 
 ## Latency
-p50 5.17 ms · p95 8.62 ms · max 91.97 ms (text pipeline, single CPU thread, no live URL fetch, no OCR).
+p50 5.66 ms · p95 8.31 ms · max 85.52 ms (text pipeline, single CPU thread, no live URL fetch, no OCR).
 
 ## Not yet measured
 - OCR accuracy on real screenshots (only synthetic rendered-text tests exist: `backend/tests/test_media.py`).

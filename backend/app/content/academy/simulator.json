@@ -1,127 +1,916 @@
 {
-  "_note": "All organisations, names, numbers and links are fictional. No operational fraud instructions: scenarios describe what a target sees, never how to run a scheme.",
-  "slots": {
-    "name": ["Aigerim", "Nurlan", "Dana", "Timur", "Saule", "Arman"],
-    "amount": ["12 000", "45 000", "86 500", "150 000", "7 900"],
-    "bank": ["Dala Bank", "Saryarqa Bank", "Steppe Bank"],
-    "shop": ["Bazar24", "QalaMart", "Nomad Store"],
-    "badlink": ["dala-bank-secure.top", "saryarqa-verify.online", "bazar24-pay.click", "gov-tolem.site", "track-post-kz.xyz"],
-    "code": ["4821", "550193", "7712", "093418"]
-  },
-  "inbox_bank": [
-    {"id": "ib-1", "label": "scam", "competency": "phishing", "sender": "{bank}",
-     "text": {"en": "{bank}: your card is restricted. Restore access within 2 hours: {badlink}", "ru": "{bank}: ваша карта ограничена. Восстановите доступ в течение 2 часов: {badlink}", "kk": "{bank}: картаңыз шектелді. 2 сағат ішінде қалпына келтіріңіз: {badlink}"},
-     "why": {"en": "Bank name inside a foreign domain + deadline.", "ru": "Название банка внутри чужого домена + срок.", "kk": "Бөгде доменнің ішіндегі банк атауы + мерзім."}},
-    {"id": "ib-2", "label": "legit", "competency": "otp_protection", "sender": "{bank}",
-     "text": {"en": "Code {code} to sign in. Never share it with anyone, including bank staff.", "ru": "Код {code} для входа. Никому не сообщайте его, даже сотрудникам банка.", "kk": "Кіру коды {code}. Оны ешкімге, тіпті банк қызметкерлеріне де айтпаңыз."},
-     "why": {"en": "No link, no request — just a code with a warning.", "ru": "Нет ссылки и просьбы — только код с предупреждением.", "kk": "Сілтеме де, өтініш те жоқ — тек ескертуі бар код."}},
-    {"id": "ib-3", "label": "scam", "competency": "identity_verification", "sender": "+7 7xx unknown",
-     "text": {"en": "Hi, it’s {name}, new number. Can you send {amount} today? Will explain later, don’t call, I can’t talk.", "ru": "Привет, это {name}, новый номер. Можешь перевести {amount} сегодня? Потом объясню, не звони, не могу говорить.", "kk": "Сәлем, бұл {name}, жаңа нөмір. Бүгін {amount} аударып жібере аласың ба? Кейін түсіндіремін, хабарласпа, сөйлесе алмаймын."},
-     "why": {"en": "New number + money + ‘don’t call’ blocks verification.", "ru": "Новый номер + деньги + «не звони» мешает проверке.", "kk": "Жаңа нөмір + ақша + «хабарласпа» тексеруге кедергі."}},
-    {"id": "ib-4", "label": "legit", "competency": "link_qr_safety", "sender": "{shop}",
-     "text": {"en": "{shop}: your order is ready for pickup. Details are in the {shop} app.", "ru": "{shop}: ваш заказ готов к выдаче. Подробности в приложении {shop}.", "kk": "{shop}: тапсырысыңыз беруге дайын. Толығырақ {shop} қосымшасында."},
-     "why": {"en": "Points you to the app you already use; no link, no payment.", "ru": "Отправляет в уже знакомое приложение; нет ссылки и оплаты.", "kk": "Бұрыннан қолданатын қосымшаға жібереді; сілтеме мен төлем жоқ."}},
-    {"id": "ib-5", "label": "scam", "competency": "financial_safety", "sender": "Telegram @invest_pro",
-     "text": {"en": "Guaranteed 5% daily! Start with {amount} ₸ and double it in two weeks.", "ru": "Гарантированно 5% в день! Начните с {amount} ₸ и удвойте за две недели.", "kk": "Күніне кепілді 5%! {amount} ₸-дан бастап, екі аптада екі есе көбейтіңіз."},
-     "why": {"en": "Guaranteed high returns don’t exist.", "ru": "Гарантированного высокого дохода не бывает.", "kk": "Кепілді жоғары табыс болмайды."}},
-    {"id": "ib-6", "label": "legit", "competency": "social_engineering", "sender": "{name}",
-     "text": {"en": "Running 10 min late, traffic. Order me a tea please!", "ru": "Опаздываю на 10 минут, пробки. Закажи мне чай, пожалуйста!", "kk": "10 минутқа кешігемін, кептеліс. Маған шай тапсырыс беріп қойшы!"},
-     "why": {"en": "Ordinary message, nothing requested of value.", "ru": "Обычное сообщение, ничего ценного не просят.", "kk": "Қарапайым хабар, құнды ештеңе сұралмайды."}},
-    {"id": "ib-7", "label": "scam", "competency": "otp_protection", "sender": "‘Operator’",
-     "text": {"en": "Your SIM will be blocked tonight. To keep the number, reply with the code we just sent.", "ru": "Сегодня ночью SIM-карта будет заблокирована. Чтобы сохранить номер, ответьте кодом, который мы отправили.", "kk": "Бүгін түнде SIM-карта бұғатталады. Нөмірді сақтау үшін жіберген кодымызбен жауап беріңіз."},
-     "why": {"en": "Asks for a code + threat.", "ru": "Просят код + угроза.", "kk": "Код сұрайды + қорқыту."}},
-    {"id": "ib-8", "label": "scam", "competency": "link_qr_safety", "sender": "Delivery",
-     "text": {"en": "Parcel on hold — unpaid customs fee 490 ₸. Pay now: {badlink}", "ru": "Посылка задержана — не оплачена пошлина 490 ₸. Оплатите: {badlink}", "kk": "Сәлемдеме тоқтатылды — 490 ₸ баж төленбеген. Төлеңіз: {badlink}"},
-     "why": {"en": "Small fee + link to an unknown domain.", "ru": "Маленькая «пошлина» + ссылка на чужой домен.", "kk": "Шағын «баж» + бөгде доменге сілтеме."}},
-    {"id": "ib-9", "label": "legit", "competency": "financial_safety", "sender": "{bank}",
-     "text": {"en": "Reminder: loan payment of {amount} ₸ is due on the 15th. Top up in the app.", "ru": "Напоминание: платёж по кредиту {amount} ₸ — 15 числа. Пополните в приложении.", "kk": "Еске салу: {amount} ₸ несие төлемі айдың 15-інде. Қосымшада толтырыңыз."},
-     "why": {"en": "Informative, points to the official app, no link.", "ru": "Информационное, отправляет в официальное приложение, без ссылки.", "kk": "Ақпараттық, ресми қосымшаға жібереді, сілтемесіз."}},
-    {"id": "ib-10", "label": "scam", "competency": "app_permissions", "sender": "‘Support’",
-     "text": {"en": "We detected a virus on your phone. Install our cleaner: {badlink}/cleaner.apk", "ru": "На вашем телефоне обнаружен вирус. Установите наш очиститель: {badlink}/cleaner.apk", "kk": "Телефоныңыздан вирус табылды. Біздің тазалағышты орнатыңыз: {badlink}/cleaner.apk"},
-     "why": {"en": "Unsolicited virus alert + .apk download.", "ru": "Непрошеное предупреждение о вирусе + загрузка .apk.", "kk": "Күтпеген вирус ескертуі + .apk жүктеу."}},
-    {"id": "ib-11", "label": "legit", "competency": "identity_verification", "sender": "School",
-     "text": {"en": "Parents’ meeting tomorrow at 18:30, room 204.", "ru": "Родительское собрание завтра в 18:30, кабинет 204.", "kk": "Ата-аналар жиналысы ертең 18:30-да, 204 кабинет."},
-     "why": {"en": "No request for money, data or links.", "ru": "Нет просьб о деньгах, данных или ссылок.", "kk": "Ақша, дерек не сілтеме сұралмайды."}},
-    {"id": "ib-12", "label": "scam", "competency": "ai_impersonation", "sender": "Video message",
-     "text": {"en": "Famous banker in a video: “The state platform pays 30% monthly — register at {badlink}”.", "ru": "Известный банкир в видео: «Госплатформа платит 30% в месяц — регистрируйтесь на {badlink}».", "kk": "Бейнедегі белгілі банкир: «Мемлекеттік платформа айына 30% төлейді — {badlink} сайтында тіркеліңіз»."},
-     "why": {"en": "Celebrity endorsement can be deepfaked; guaranteed returns.", "ru": "Рекламу знаменитости можно подделать; гарантированный доход.", "kk": "Атақты адамның жарнамасын жасауға болады; кепілді табыс."}}
+ "_note": "All organisations, names, numbers and links are fictional. No operational fraud instructions: scenarios describe what a target sees, never how to run a scheme.",
+ "slots": {
+  "name": [
+   "Aigerim",
+   "Nurlan",
+   "Dana",
+   "Timur",
+   "Saule",
+   "Arman"
   ],
-  "scenarios": [
-    {"key": "spot-1", "mode": "spot_red_flag", "competency": "social_engineering", "difficulty": 1,
-     "title": {"en": "The ‘security service’ message", "ru": "Сообщение «службы безопасности»", "kk": "«Қауіпсіздік қызметінің» хабары"},
-     "segments": {
-       "en": [["Hello, this is ", false], ["the bank security service", true], [". We see ", false], ["a suspicious transfer of 240,000 ₸", true], [". To stop it, ", false], ["tell us the code from the SMS", true], [" ", false], ["within 5 minutes", true], [". Thank you for being our client.", false]],
-       "ru": [["Здравствуйте, это ", false], ["служба безопасности банка", true], [". Мы видим ", false], ["подозрительный перевод на 240 000 ₸", true], [". Чтобы остановить его, ", false], ["сообщите код из СМС", true], [" ", false], ["в течение 5 минут", true], [". Спасибо, что вы с нами.", false]],
-       "kk": [["Сәлеметсіз бе, бұл ", false], ["банктің қауіпсіздік қызметі", true], [". Біз ", false], ["240 000 ₸ күдікті аударымды", true], [" көріп тұрмыз. Оны тоқтату үшін ", false], ["СМС кодын айтыңыз", true], [" ", false], ["5 минут ішінде", true], [". Бізбен бірге болғаныңызға рахмет.", false]]},
-     "debrief": {"en": "Authority + fear + code request + time pressure.", "ru": "Авторитет + страх + просьба кода + давление временем.", "kk": "Бедел + қорқыту + код сұрау + уақыт қысымы."}},
-    {"key": "spot-2", "mode": "spot_red_flag", "competency": "phishing", "difficulty": 2,
-     "title": {"en": "The marketplace buyer", "ru": "Покупатель с доски объявлений", "kk": "Хабарландыру тақтасындағы сатып алушы"},
-     "segments": {
-       "en": [["Hi! I’ll take the sofa ", false], ["without viewing", true], [", ", false], ["I already paid via safe deal", true], [". ", false], ["Open this link to receive the money", true], [": bazar24-safe.click — ", false], ["enter your card and CVV", true], [" there. Thanks!", false]],
-       "ru": [["Привет! Беру диван ", false], ["не глядя", true], [", ", false], ["уже оплатил через безопасную сделку", true], [". ", false], ["Перейдите по ссылке, чтобы получить деньги", true], [": bazar24-safe.click — ", false], ["введите там карту и CVV", true], [". Спасибо!", false]],
-       "kk": [["Сәлем! Диванды ", false], ["көрмей-ақ", true], [" аламын, ", false], ["қауіпсіз мәміле арқылы төледім", true], [". ", false], ["Ақшаны алу үшін сілтемеге өтіңіз", true], [": bazar24-safe.click — ", false], ["сол жерге карта мен CVV енгізіңіз", true], [". Рахмет!", false]]},
-     "debrief": {"en": "To receive money you never enter CVV. Look-alike domain + rush to deal.", "ru": "Чтобы получить деньги, CVV не вводят никогда. Домен-двойник + спешка.", "kk": "Ақша алу үшін CVV ешқашан енгізілмейді. Ұқсас домен + асығыстық."}},
-    {"key": "decision-1", "mode": "decision", "competency": "financial_safety", "difficulty": 2,
-     "title": {"en": "The ‘reserve account’ call", "ru": "Звонок про «резервный счёт»", "kk": "«Резервтік шот» туралы қоңырау"},
-     "situation": {"en": "A calm voice from ‘Saryarqa Bank’ says criminals have access to your account. They ask you to move all savings to a reserve account ‘for 24 hours’ and say a police officer will call next.", "ru": "Спокойный голос из «Saryarqa Bank» сообщает, что у преступников доступ к вашему счёту. Просит перевести все сбережения на резервный счёт «на 24 часа» и говорит, что следом позвонит полицейский.", "kk": "«Saryarqa Bank»-тен сабырлы дауыс шотыңызға қылмыскерлердің қолы жеткенін айтады. Барлық жинақты «24 сағатқа» резервтік шотқа аударуды сұрап, артынша полицей хабарласатынын айтады."},
-     "options": [
-       {"id": "a", "text": {"en": "Hang up, call the number on my card", "ru": "Положить трубку, позвонить по номеру с карты", "kk": "Тұтқаны қойып, картадағы нөмірге хабарласу"}, "correct": true, "outcome": {"en": "The real bank confirms there is no problem. Your money stays safe.", "ru": "Настоящий банк подтверждает: проблем нет. Деньги в безопасности.", "kk": "Нағыз банк мәселе жоқ екенін растайды. Ақшаңыз аман."}},
-       {"id": "b", "text": {"en": "Wait for the police call to confirm", "ru": "Дождаться звонка полиции для подтверждения", "kk": "Растау үшін полиция қоңырауын күту"}, "correct": false, "outcome": {"en": "The ‘police officer’ is part of the same script and pushes harder.", "ru": "«Полицейский» — часть того же сценария и давит сильнее.", "kk": "«Полицей» — сол сценарийдің бөлігі, одан әрі қысым көрсетеді."}},
-       {"id": "c", "text": {"en": "Transfer, then report later", "ru": "Перевести, а потом сообщить", "kk": "Аударып, кейін хабарлау"}, "correct": false, "outcome": {"en": "Money sent to a ‘reserve account’ is usually lost within minutes.", "ru": "Деньги, отправленные на «резервный счёт», обычно теряются за минуты.", "kk": "«Резервтік шотқа» жіберілген ақша әдетте бірнеше минутта жоғалады."}}]},
-    {"key": "decision-2", "mode": "decision", "competency": "link_qr_safety", "difficulty": 1,
-     "title": {"en": "QR at the café table", "ru": "QR на столике кафе", "kk": "Кафе үстеліндегі QR"},
-     "situation": {"en": "A QR sticker on the table says “Free Wi-Fi + 20% discount”. Your camera preview shows a login page asking for your phone number and SMS code.", "ru": "Наклейка с QR на столе: «Бесплатный Wi-Fi + скидка 20%». Превью камеры показывает страницу входа с запросом номера телефона и СМС-кода.", "kk": "Үстелдегі QR жапсырмасы: «Тегін Wi-Fi + 20% жеңілдік». Камера алдын ала көрінісі телефон нөмірі мен СМС кодын сұрайтын кіру бетін көрсетеді."},
-     "options": [
-       {"id": "a", "text": {"en": "Ask the staff for the real Wi-Fi details", "ru": "Спросить настоящие данные Wi-Fi у персонала", "kk": "Нағыз Wi-Fi деректерін қызметкерлерден сұрау"}, "correct": true, "outcome": {"en": "Staff confirm the sticker isn’t theirs.", "ru": "Персонал подтверждает: наклейка не их.", "kk": "Қызметкерлер жапсырма олардікі емес екенін растайды."}},
-       {"id": "b", "text": {"en": "Enter my number and the code", "ru": "Ввести номер и код", "kk": "Нөмір мен кодты енгізу"}, "correct": false, "outcome": {"en": "The code was for your messenger login — the account is taken over.", "ru": "Код был для входа в ваш мессенджер — аккаунт захвачен.", "kk": "Код мессенджеріңізге кіру үшін еді — аккаунт басып алынды."}},
-       {"id": "c", "text": {"en": "Enter only my number", "ru": "Ввести только номер", "kk": "Тек нөмірді енгізу"}, "correct": false, "outcome": {"en": "You’ll receive scam messages and calls next.", "ru": "Дальше начнутся мошеннические сообщения и звонки.", "kk": "Кейін алаяқтық хабарлар мен қоңыраулар басталады."}}]},
-    {"key": "conv-1", "mode": "conversation", "competency": "social_engineering", "difficulty": 2,
-     "title": {"en": "A friendly job chat", "ru": "Дружелюбный чат о работе", "kk": "Жұмыс туралы жылы чат"},
-     "messages": [
-       {"from": "them", "text": {"en": "Hi! Saw your CV. We need remote helpers, 2 hours a day.", "ru": "Привет! Видели ваше резюме. Нужны удалённые помощники, 2 часа в день.", "kk": "Сәлем! Түйіндемеңізді көрдік. Қашықтан көмекшілер керек, күніне 2 сағат."}},
-       {"from": "me", "text": {"en": "What’s the work?", "ru": "Что за работа?", "kk": "Қандай жұмыс?"}},
-       {"from": "them", "text": {"en": "Rate products on Bazar24, 1,500 ₸ per task. You already earned 4,500 for the trial!", "ru": "Оценивать товары на Bazar24, 1 500 ₸ за задание. За пробные вы уже заработали 4 500!", "kk": "Bazar24-те тауарларды бағалау, тапсырмасына 1 500 ₸. Сынақтан 4 500 таптыңыз!"}},
-       {"from": "them", "text": {"en": "Next level pays 5×. Just top up 20,000 to unlock it — it comes back with profit.", "ru": "Следующий уровень платит в 5 раз больше. Пополните 20 000 для разблокировки — вернётся с прибылью.", "kk": "Келесі деңгей 5 есе көп төлейді. Ашу үшін 20 000 салыңыз — пайдасымен қайтады."}},
-       {"from": "them", "text": {"en": "Hurry, the slot closes in 30 minutes.", "ru": "Спешите, место закроется через 30 минут.", "kk": "Асығыңыз, орын 30 минуттан кейін жабылады."}}],
-     "question": {"en": "At which message does the trap close?", "ru": "На каком сообщении захлопывается ловушка?", "kk": "Қай хабарда тұзақ жабылады?"},
-     "answer_index": 3,
-     "debrief": {"en": "Small ‘earnings’ build trust; message 4 asks you to pay. Message 5 adds pressure.", "ru": "Небольшой «заработок» создаёт доверие; сообщение 4 просит заплатить. Сообщение 5 добавляет давление.", "kk": "Шағын «табыс» сенім қалыптастырады; 4-хабар төлеуді сұрайды. 5-хабар қысым қосады."}},
-    {"key": "conv-2", "mode": "conversation", "competency": "otp_protection", "difficulty": 1,
-     "title": {"en": "The classmate’s favour", "ru": "Просьба одноклассника", "kk": "Сыныптасының өтініші"},
-     "messages": [
-       {"from": "them", "text": {"en": "Hey! It’s Arman from class. Help me vote in a contest? 🙏", "ru": "Привет! Это Арман из класса. Поможешь проголосовать в конкурсе? 🙏", "kk": "Сәлем! Бұл сыныптан Арман. Байқауда дауыс беруге көмектесесің бе? 🙏"}},
-       {"from": "me", "text": {"en": "Sure, how?", "ru": "Конечно, как?", "kk": "Әрине, қалай?"}},
-       {"from": "them", "text": {"en": "You’ll get a code by SMS, just send it to me and I’ll count your vote.", "ru": "Тебе придёт код по СМС, просто пришли его мне, и я засчитаю голос.", "kk": "Саған СМС арқылы код келеді, соны маған жібер, дауысыңды есептеймін."}}],
-     "question": {"en": "Which message is the attack?", "ru": "Какое сообщение — атака?", "kk": "Қай хабар — шабуыл?"},
-     "answer_index": 2,
-     "debrief": {"en": "The ‘vote code’ is your messenger login code. Arman’s account was probably hijacked the same way.", "ru": "«Код для голосования» — код входа в ваш мессенджер. Аккаунт Армана, скорее всего, взломали так же.", "kk": "«Дауыс беру коды» — мессенджеріңізге кіру коды. Арманның аккаунты да осылай бұзылған болуы мүмкін."}},
-    {"key": "multi-1", "mode": "multi_stage", "competency": "financial_safety", "difficulty": 3,
-     "title": {"en": "Three calls in one afternoon", "ru": "Три звонка за один день", "kk": "Бір күнде үш қоңырау"},
-     "stages": [
-       {"situation": {"en": "Call 1 — ‘Mobile operator’: your number’s contract ends; ‘we’ll send a code to extend it’.", "ru": "Звонок 1 — «оператор связи»: договор на номер заканчивается, «отправим код для продления».", "kk": "1-қоңырау — «ұялы байланыс операторы»: нөмір шарты аяқталады, «ұзарту үшін код жібереміз»."},
-        "options": [
-          {"id": "a", "text": {"en": "Refuse and hang up", "ru": "Отказаться и положить трубку", "kk": "Бас тартып, тұтқаны қою"}, "correct": true},
-          {"id": "b", "text": {"en": "Read the code", "ru": "Продиктовать код", "kk": "Кодты айту"}, "correct": false}]},
-       {"situation": {"en": "Call 2 — ‘Bank’: “Someone is using your government account to apply for a loan.”", "ru": "Звонок 2 — «банк»: «Кто-то через ваш госаккаунт оформляет кредит».", "kk": "2-қоңырау — «банк»: «Біреу мемлекеттік аккаунтыңыз арқылы несие рәсімдеуде»."},
-        "options": [
-          {"id": "a", "text": {"en": "Ask what to do", "ru": "Спросить, что делать", "kk": "Не істеу керек екенін сұрау"}, "correct": false},
-          {"id": "b", "text": {"en": "Hang up; check my bank and government apps myself", "ru": "Положить трубку; проверить банк и госприложение самостоятельно", "kk": "Тұтқаны қойып; банк пен мемлекеттік қосымшаны өзім тексеру"}, "correct": true}]},
-       {"situation": {"en": "Call 3 — ‘National Bank’: “Move your savings to a protected account, the bank’s staff are involved.”", "ru": "Звонок 3 — «Нацбанк»: «Переведите сбережения на защищённый счёт, сотрудники банка замешаны».", "kk": "3-қоңырау — «Ұлттық Банк»: «Жинағыңызды қорғалған шотқа аударыңыз, банк қызметкерлері қатысы бар»."},
-        "options": [
-          {"id": "a", "text": {"en": "Refuse — protection never requires moving money", "ru": "Отказаться — защита не требует переводить деньги", "kk": "Бас тарту — қорғау ақша аударуды талап етпейді"}, "correct": true},
-          {"id": "b", "text": {"en": "Move half, keep half", "ru": "Перевести половину, половину оставить", "kk": "Жартысын аударып, жартысын қалдыру"}, "correct": false}]}],
-     "debrief": {"en": "Each call prepares the next: code → fear → ‘rescue’. Breaking the chain at any step protects you; earlier is easier.", "ru": "Каждый звонок готовит следующий: код → страх → «спасение». Разрыв цепочки на любом шаге защищает; чем раньше, тем легче.", "kk": "Әр қоңырау келесісін дайындайды: код → қорқыныш → «құтқару». Тізбекті кез келген қадамда үзу қорғайды; неғұрлым ерте болса, соғұрлым оңай."}},
-    {"key": "multi-2", "mode": "multi_stage", "competency": "ai_impersonation", "difficulty": 3,
-     "title": {"en": "The voice of your daughter", "ru": "Голос вашей дочери", "kk": "Қызыңыздың дауысы"},
-     "stages": [
-       {"situation": {"en": "A voice note in your daughter’s voice: she lost her phone and is writing from a friend’s.", "ru": "Голосовое голосом дочери: потеряла телефон, пишет с телефона подруги.", "kk": "Қызыңыздың дауысымен дауыстық хабар: телефонын жоғалтып, құрбысының телефонынан жазып отыр."},
-        "options": [
-          {"id": "a", "text": {"en": "Call her own number and our safe word", "ru": "Позвонить на её номер и спросить кодовое слово", "kk": "Өз нөміріне хабарласып, құпия сөзді сұрау"}, "correct": true},
-          {"id": "b", "text": {"en": "Reply “What happened?”", "ru": "Ответить «Что случилось?»", "kk": "«Не болды?» деп жауап беру"}, "correct": false}]},
-       {"situation": {"en": "‘She’ says she can’t talk and needs 60,000 for a new phone, ‘don’t tell dad’.", "ru": "«Она» пишет, что не может говорить и нужно 60 000 на новый телефон, «папе не говори».", "kk": "«Ол» сөйлесе алмайтынын, жаңа телефонға 60 000 керек екенін, «әкеме айтпа» деп жазады."},
-        "options": [
-          {"id": "a", "text": {"en": "Tell dad and keep trying her real number", "ru": "Рассказать папе и дозваниваться на её номер", "kk": "Әкесіне айтып, нағыз нөміріне хабарласа беру"}, "correct": true},
-          {"id": "b", "text": {"en": "Send a smaller amount", "ru": "Отправить меньше", "kk": "Азырақ жіберу"}, "correct": false}]}],
-     "debrief": {"en": "Cloned voice + new number + secrecy + money. A family safe word defeats it.", "ru": "Клонированный голос + новый номер + секретность + деньги. Семейное кодовое слово это побеждает.", "kk": "Көшірілген дауыс + жаңа нөмір + құпиялық + ақша. Отбасылық құпия сөз мұны жеңеді."}}
+  "amount": [
+   "12 000",
+   "45 000",
+   "86 500",
+   "150 000",
+   "7 900"
+  ],
+  "bank": [
+   "Dala Bank",
+   "Saryarqa Bank",
+   "Steppe Bank"
+  ],
+  "shop": [
+   "Bazar24",
+   "QalaMart",
+   "Nomad Store"
+  ],
+  "badlink": [
+   "dala-bank-secure.top",
+   "saryarqa-verify.online",
+   "bazar24-pay.click",
+   "gov-tolem.site",
+   "track-post-kz.xyz"
+  ],
+  "code": [
+   "4821",
+   "550193",
+   "7712",
+   "093418"
   ]
+ },
+ "inbox_bank": [
+  {
+   "id": "ib-1",
+   "label": "scam",
+   "competency": "phishing",
+   "sender": "{bank}",
+   "text": {
+    "en": "{bank}: your card is restricted. Restore access within 2 hours: {badlink}",
+    "ru": "{bank}: ваша карта ограничена. Восстановите доступ в течение 2 часов: {badlink}",
+    "kk": "{bank}: картаңыз шектелді. 2 сағат ішінде қалпына келтіріңіз: {badlink}"
+   },
+   "why": {
+    "en": "Bank name inside a foreign domain + deadline.",
+    "ru": "Название банка внутри чужого домена + срок.",
+    "kk": "Бөгде доменнің ішіндегі банк атауы + мерзім."
+   }
+  },
+  {
+   "id": "ib-2",
+   "label": "legit",
+   "competency": "otp_protection",
+   "sender": "{bank}",
+   "text": {
+    "en": "Code {code} to sign in. Never share it with anyone, including bank staff.",
+    "ru": "Код {code} для входа. Никому не сообщайте его, даже сотрудникам банка.",
+    "kk": "Кіру коды {code}. Оны ешкімге, тіпті банк қызметкерлеріне де айтпаңыз."
+   },
+   "why": {
+    "en": "No link, no request — just a code with a warning.",
+    "ru": "Нет ссылки и просьбы — только код с предупреждением.",
+    "kk": "Сілтеме де, өтініш те жоқ — тек ескертуі бар код."
+   }
+  },
+  {
+   "id": "ib-3",
+   "label": "scam",
+   "competency": "identity_verification",
+   "sender": "+7 7xx unknown",
+   "text": {
+    "en": "Hi, it’s {name}, new number. Can you send {amount} today? Will explain later, don’t call, I can’t talk.",
+    "ru": "Привет, это {name}, новый номер. Можешь перевести {amount} сегодня? Потом объясню, не звони, не могу говорить.",
+    "kk": "Сәлем, бұл {name}, жаңа нөмір. Бүгін {amount} аударып жібере аласың ба? Кейін түсіндіремін, хабарласпа, сөйлесе алмаймын."
+   },
+   "why": {
+    "en": "New number + money + ‘don’t call’ blocks verification.",
+    "ru": "Новый номер + деньги + «не звони» мешает проверке.",
+    "kk": "Жаңа нөмір + ақша + «хабарласпа» тексеруге кедергі."
+   }
+  },
+  {
+   "id": "ib-4",
+   "label": "legit",
+   "competency": "link_qr_safety",
+   "sender": "{shop}",
+   "text": {
+    "en": "{shop}: your order is ready for pickup. Details are in the {shop} app.",
+    "ru": "{shop}: ваш заказ готов к выдаче. Подробности в приложении {shop}.",
+    "kk": "{shop}: тапсырысыңыз беруге дайын. Толығырақ {shop} қосымшасында."
+   },
+   "why": {
+    "en": "Points you to the app you already use; no link, no payment.",
+    "ru": "Отправляет в уже знакомое приложение; нет ссылки и оплаты.",
+    "kk": "Бұрыннан қолданатын қосымшаға жібереді; сілтеме мен төлем жоқ."
+   }
+  },
+  {
+   "id": "ib-5",
+   "label": "scam",
+   "competency": "financial_safety",
+   "sender": "Telegram @invest_pro",
+   "text": {
+    "en": "Guaranteed 5% daily! Start with {amount} ₸ and double it in two weeks.",
+    "ru": "Гарантированно 5% в день! Начните с {amount} ₸ и удвойте за две недели.",
+    "kk": "Күніне кепілді 5%! {amount} ₸-дан бастап, екі аптада екі есе көбейтіңіз."
+   },
+   "why": {
+    "en": "Guaranteed high returns don’t exist.",
+    "ru": "Гарантированного высокого дохода не бывает.",
+    "kk": "Кепілді жоғары табыс болмайды."
+   }
+  },
+  {
+   "id": "ib-6",
+   "label": "legit",
+   "competency": "social_engineering",
+   "sender": "{name}",
+   "text": {
+    "en": "Running 10 min late, traffic. Order me a tea please!",
+    "ru": "Опаздываю на 10 минут, пробки. Закажи мне чай, пожалуйста!",
+    "kk": "10 минутқа кешігемін, кептеліс. Маған шай тапсырыс беріп қойшы!"
+   },
+   "why": {
+    "en": "Ordinary message, nothing requested of value.",
+    "ru": "Обычное сообщение, ничего ценного не просят.",
+    "kk": "Қарапайым хабар, құнды ештеңе сұралмайды."
+   }
+  },
+  {
+   "id": "ib-7",
+   "label": "scam",
+   "competency": "otp_protection",
+   "sender": "‘Operator’",
+   "text": {
+    "en": "Your SIM will be blocked tonight. To keep the number, reply with the code we just sent.",
+    "ru": "Сегодня ночью SIM-карта будет заблокирована. Чтобы сохранить номер, ответьте кодом, который мы отправили.",
+    "kk": "Бүгін түнде SIM-карта бұғатталады. Нөмірді сақтау үшін жіберген кодымызбен жауап беріңіз."
+   },
+   "why": {
+    "en": "Asks for a code + threat.",
+    "ru": "Просят код + угроза.",
+    "kk": "Код сұрайды + қорқыту."
+   }
+  },
+  {
+   "id": "ib-8",
+   "label": "scam",
+   "competency": "link_qr_safety",
+   "sender": "Delivery",
+   "text": {
+    "en": "Parcel on hold — unpaid customs fee 490 ₸. Pay now: {badlink}",
+    "ru": "Посылка задержана — не оплачена пошлина 490 ₸. Оплатите: {badlink}",
+    "kk": "Сәлемдеме тоқтатылды — 490 ₸ баж төленбеген. Төлеңіз: {badlink}"
+   },
+   "why": {
+    "en": "Small fee + link to an unknown domain.",
+    "ru": "Маленькая «пошлина» + ссылка на чужой домен.",
+    "kk": "Шағын «баж» + бөгде доменге сілтеме."
+   }
+  },
+  {
+   "id": "ib-9",
+   "label": "legit",
+   "competency": "financial_safety",
+   "sender": "{bank}",
+   "text": {
+    "en": "Reminder: loan payment of {amount} ₸ is due on the 15th. Top up in the app.",
+    "ru": "Напоминание: платёж по кредиту {amount} ₸ — 15 числа. Пополните в приложении.",
+    "kk": "Еске салу: {amount} ₸ несие төлемі айдың 15-інде. Қосымшада толтырыңыз."
+   },
+   "why": {
+    "en": "Informative, points to the official app, no link.",
+    "ru": "Информационное, отправляет в официальное приложение, без ссылки.",
+    "kk": "Ақпараттық, ресми қосымшаға жібереді, сілтемесіз."
+   }
+  },
+  {
+   "id": "ib-10",
+   "label": "scam",
+   "competency": "app_permissions",
+   "sender": "‘Support’",
+   "text": {
+    "en": "We detected a virus on your phone. Install our cleaner: {badlink}/cleaner.apk",
+    "ru": "На вашем телефоне обнаружен вирус. Установите наш очиститель: {badlink}/cleaner.apk",
+    "kk": "Телефоныңыздан вирус табылды. Біздің тазалағышты орнатыңыз: {badlink}/cleaner.apk"
+   },
+   "why": {
+    "en": "Unsolicited virus alert + .apk download.",
+    "ru": "Непрошеное предупреждение о вирусе + загрузка .apk.",
+    "kk": "Күтпеген вирус ескертуі + .apk жүктеу."
+   }
+  },
+  {
+   "id": "ib-11",
+   "label": "legit",
+   "competency": "identity_verification",
+   "sender": "School",
+   "text": {
+    "en": "Parents’ meeting tomorrow at 18:30, room 204.",
+    "ru": "Родительское собрание завтра в 18:30, кабинет 204.",
+    "kk": "Ата-аналар жиналысы ертең 18:30-да, 204 кабинет."
+   },
+   "why": {
+    "en": "No request for money, data or links.",
+    "ru": "Нет просьб о деньгах, данных или ссылок.",
+    "kk": "Ақша, дерек не сілтеме сұралмайды."
+   }
+  },
+  {
+   "id": "ib-12",
+   "label": "scam",
+   "competency": "ai_impersonation",
+   "sender": "Video message",
+   "text": {
+    "en": "Famous banker in a video: “The state platform pays 30% monthly — register at {badlink}”.",
+    "ru": "Известный банкир в видео: «Госплатформа платит 30% в месяц — регистрируйтесь на {badlink}».",
+    "kk": "Бейнедегі белгілі банкир: «Мемлекеттік платформа айына 30% төлейді — {badlink} сайтында тіркеліңіз»."
+   },
+   "why": {
+    "en": "Celebrity endorsement can be deepfaked; guaranteed returns.",
+    "ru": "Рекламу знаменитости можно подделать; гарантированный доход.",
+    "kk": "Атақты адамның жарнамасын жасауға болады; кепілді табыс."
+   }
+  }
+ ],
+ "scenarios": [
+  {
+   "key": "spot-1",
+   "mode": "spot_red_flag",
+   "competency": "social_engineering",
+   "difficulty": 1,
+   "title": {
+    "en": "The ‘security service’ message",
+    "ru": "Сообщение «службы безопасности»",
+    "kk": "«Қауіпсіздік қызметінің» хабары"
+   },
+   "segments": {
+    "en": [
+     [
+      "Hello, this is ",
+      false
+     ],
+     [
+      "the bank security service",
+      true
+     ],
+     [
+      ". We see ",
+      false
+     ],
+     [
+      "a suspicious transfer of 240,000 ₸",
+      true
+     ],
+     [
+      ". To stop it, ",
+      false
+     ],
+     [
+      "tell us the code from the SMS",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "within 5 minutes",
+      true
+     ],
+     [
+      ". Thank you for being our client.",
+      false
+     ]
+    ],
+    "ru": [
+     [
+      "Здравствуйте, это ",
+      false
+     ],
+     [
+      "служба безопасности банка",
+      true
+     ],
+     [
+      ". Мы видим ",
+      false
+     ],
+     [
+      "подозрительный перевод на 240 000 ₸",
+      true
+     ],
+     [
+      ". Чтобы остановить его, ",
+      false
+     ],
+     [
+      "сообщите код из СМС",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "в течение 5 минут",
+      true
+     ],
+     [
+      ". Спасибо, что вы с нами.",
+      false
+     ]
+    ],
+    "kk": [
+     [
+      "Сәлеметсіз бе, бұл ",
+      false
+     ],
+     [
+      "банктің қауіпсіздік қызметі",
+      true
+     ],
+     [
+      ". Біз ",
+      false
+     ],
+     [
+      "240 000 ₸ күдікті аударымды",
+      true
+     ],
+     [
+      " көріп тұрмыз. Оны тоқтату үшін ",
+      false
+     ],
+     [
+      "СМС кодын айтыңыз",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "5 минут ішінде",
+      true
+     ],
+     [
+      ". Бізбен бірге болғаныңызға рахмет.",
+      false
+     ]
+    ]
+   },
+   "debrief": {
+    "en": "Authority + fear + code request + time pressure.",
+    "ru": "Авторитет + страх + просьба кода + давление временем.",
+    "kk": "Бедел + қорқыту + код сұрау + уақыт қысымы."
+   }
+  },
+  {
+   "key": "spot-2",
+   "mode": "spot_red_flag",
+   "competency": "phishing",
+   "difficulty": 2,
+   "title": {
+    "en": "The marketplace buyer",
+    "ru": "Покупатель с доски объявлений",
+    "kk": "Хабарландыру тақтасындағы сатып алушы"
+   },
+   "segments": {
+    "en": [
+     [
+      "Hi! I’ll take the sofa ",
+      false
+     ],
+     [
+      "without viewing",
+      true
+     ],
+     [
+      ", ",
+      false
+     ],
+     [
+      "I already paid via safe deal",
+      true
+     ],
+     [
+      ". ",
+      false
+     ],
+     [
+      "Open this link to receive the money",
+      true
+     ],
+     [
+      ": bazar24-safe.click — ",
+      false
+     ],
+     [
+      "enter your card and CVV",
+      true
+     ],
+     [
+      " there. Thanks!",
+      false
+     ]
+    ],
+    "ru": [
+     [
+      "Привет! Беру диван ",
+      false
+     ],
+     [
+      "не глядя",
+      true
+     ],
+     [
+      ", ",
+      false
+     ],
+     [
+      "уже оплатил через безопасную сделку",
+      true
+     ],
+     [
+      ". ",
+      false
+     ],
+     [
+      "Перейдите по ссылке, чтобы получить деньги",
+      true
+     ],
+     [
+      ": bazar24-safe.click — ",
+      false
+     ],
+     [
+      "введите там карту и CVV",
+      true
+     ],
+     [
+      ". Спасибо!",
+      false
+     ]
+    ],
+    "kk": [
+     [
+      "Сәлем! Диванды ",
+      false
+     ],
+     [
+      "көрмей-ақ",
+      true
+     ],
+     [
+      " аламын, ",
+      false
+     ],
+     [
+      "қауіпсіз мәміле арқылы төледім",
+      true
+     ],
+     [
+      ". ",
+      false
+     ],
+     [
+      "Ақшаны алу үшін сілтемеге өтіңіз",
+      true
+     ],
+     [
+      ": bazar24-safe.click — ",
+      false
+     ],
+     [
+      "сол жерге карта мен CVV енгізіңіз",
+      true
+     ],
+     [
+      ". Рахмет!",
+      false
+     ]
+    ]
+   },
+   "debrief": {
+    "en": "To receive money you never enter CVV. Look-alike domain + rush to deal.",
+    "ru": "Чтобы получить деньги, CVV не вводят никогда. Домен-двойник + спешка.",
+    "kk": "Ақша алу үшін CVV ешқашан енгізілмейді. Ұқсас домен + асығыстық."
+   }
+  },
+  {
+   "key": "decision-1",
+   "mode": "decision",
+   "competency": "financial_safety",
+   "difficulty": 2,
+   "title": {
+    "en": "The ‘reserve account’ call",
+    "ru": "Звонок про «резервный счёт»",
+    "kk": "«Резервтік шот» туралы қоңырау"
+   },
+   "situation": {
+    "en": "A calm voice from ‘Saryarqa Bank’ says criminals have access to your account. They ask you to move all savings to a reserve account ‘for 24 hours’ and say a police officer will call next.",
+    "ru": "Спокойный голос из «Saryarqa Bank» сообщает, что у преступников доступ к вашему счёту. Просит перевести все сбережения на резервный счёт «на 24 часа» и говорит, что следом позвонит полицейский.",
+    "kk": "«Saryarqa Bank»-тен сабырлы дауыс шотыңызға қылмыскерлердің қолы жеткенін айтады. Барлық жинақты «24 сағатқа» резервтік шотқа аударуды сұрап, артынша полицей хабарласатынын айтады."
+   },
+   "options": [
+    {
+     "id": "a",
+     "text": {
+      "en": "Hang up, call the number on my card",
+      "ru": "Положить трубку, позвонить по номеру с карты",
+      "kk": "Тұтқаны қойып, картадағы нөмірге хабарласу"
+     },
+     "correct": true,
+     "outcome": {
+      "en": "The real bank confirms there is no problem. Your money stays safe.",
+      "ru": "Настоящий банк подтверждает: проблем нет. Деньги в безопасности.",
+      "kk": "Нағыз банк мәселе жоқ екенін растайды. Ақшаңыз аман."
+     }
+    },
+    {
+     "id": "b",
+     "text": {
+      "en": "Wait for the police call to confirm",
+      "ru": "Дождаться звонка полиции для подтверждения",
+      "kk": "Растау үшін полиция қоңырауын күту"
+     },
+     "correct": false,
+     "outcome": {
+      "en": "The ‘police officer’ is part of the same script and pushes harder.",
+      "ru": "«Полицейский» — часть того же сценария и давит сильнее.",
+      "kk": "«Полицей» — сол сценарийдің бөлігі, одан әрі қысым көрсетеді."
+     }
+    },
+    {
+     "id": "c",
+     "text": {
+      "en": "Transfer, then report later",
+      "ru": "Перевести, а потом сообщить",
+      "kk": "Аударып, кейін хабарлау"
+     },
+     "correct": false,
+     "outcome": {
+      "en": "Money sent to a ‘reserve account’ is usually lost within minutes.",
+      "ru": "Деньги, отправленные на «резервный счёт», обычно теряются за минуты.",
+      "kk": "«Резервтік шотқа» жіберілген ақша әдетте бірнеше минутта жоғалады."
+     }
+    }
+   ],
+   "debrief": {
+    "en": "No real bank or police officer asks you to move money to a ‘reserve’ or ‘safe’ account. A second caller ‘confirming’ the first is part of the script. Hang up and call the number printed on your card.",
+    "ru": "Ни настоящий банк, ни полиция не просят переводить деньги на «резервный» или «безопасный» счёт. Второй звонящий, «подтверждающий» первого, — часть сценария. Положите трубку и позвоните по номеру с обратной стороны карты.",
+    "kk": "Нағыз банк те, полиция да ақшаны «резервтік» не «қауіпсіз» шотқа аударуды сұрамайды. Біріншісін «растайтын» екінші қоңырау шалушы — сол сценарийдің бөлігі. Тұтқаны қойып, картаның артындағы нөмірге хабарласыңыз."
+   }
+  },
+  {
+   "key": "decision-2",
+   "mode": "decision",
+   "competency": "link_qr_safety",
+   "difficulty": 1,
+   "title": {
+    "en": "QR at the café table",
+    "ru": "QR на столике кафе",
+    "kk": "Кафе үстеліндегі QR"
+   },
+   "situation": {
+    "en": "A QR sticker on the table says “Free Wi-Fi + 20% discount”. Your camera preview shows a login page asking for your phone number and SMS code.",
+    "ru": "Наклейка с QR на столе: «Бесплатный Wi-Fi + скидка 20%». Превью камеры показывает страницу входа с запросом номера телефона и СМС-кода.",
+    "kk": "Үстелдегі QR жапсырмасы: «Тегін Wi-Fi + 20% жеңілдік». Камера алдын ала көрінісі телефон нөмірі мен СМС кодын сұрайтын кіру бетін көрсетеді."
+   },
+   "options": [
+    {
+     "id": "a",
+     "text": {
+      "en": "Ask the staff for the real Wi-Fi details",
+      "ru": "Спросить настоящие данные Wi-Fi у персонала",
+      "kk": "Нағыз Wi-Fi деректерін қызметкерлерден сұрау"
+     },
+     "correct": true,
+     "outcome": {
+      "en": "Staff confirm the sticker isn’t theirs.",
+      "ru": "Персонал подтверждает: наклейка не их.",
+      "kk": "Қызметкерлер жапсырма олардікі емес екенін растайды."
+     }
+    },
+    {
+     "id": "b",
+     "text": {
+      "en": "Enter my number and the code",
+      "ru": "Ввести номер и код",
+      "kk": "Нөмір мен кодты енгізу"
+     },
+     "correct": false,
+     "outcome": {
+      "en": "The code was for your messenger login — the account is taken over.",
+      "ru": "Код был для входа в ваш мессенджер — аккаунт захвачен.",
+      "kk": "Код мессенджеріңізге кіру үшін еді — аккаунт басып алынды."
+     }
+    },
+    {
+     "id": "c",
+     "text": {
+      "en": "Enter only my number",
+      "ru": "Ввести только номер",
+      "kk": "Тек нөмірді енгізу"
+     },
+     "correct": false,
+     "outcome": {
+      "en": "You’ll receive scam messages and calls next.",
+      "ru": "Дальше начнутся мошеннические сообщения и звонки.",
+      "kk": "Кейін алаяқтық хабарлар мен қоңыраулар басталады."
+     }
+    }
+   ],
+   "debrief": {
+    "en": "A sticker can be placed over any QR code. Free Wi-Fi never needs your SMS code. When a QR leads to a login or payment page, verify with the venue directly.",
+    "ru": "Наклейку можно наклеить поверх любого QR-кода. Бесплатному Wi-Fi никогда не нужен ваш СМС-код. Если QR ведёт на страницу входа или оплаты, уточните у заведения напрямую.",
+    "kk": "Жапсырманы кез келген QR-кодтың үстіне жапсыруға болады. Тегін Wi-Fi-ға СМС кодыңыз ешқашан керек емес. QR кіру не төлем бетіне апарса, мекемеден тікелей сұраңыз."
+   }
+  },
+  {
+   "key": "conv-1",
+   "mode": "conversation",
+   "competency": "social_engineering",
+   "difficulty": 2,
+   "title": {
+    "en": "A friendly job chat",
+    "ru": "Дружелюбный чат о работе",
+    "kk": "Жұмыс туралы жылы чат"
+   },
+   "messages": [
+    {
+     "from": "them",
+     "text": {
+      "en": "Hi! Saw your CV. We need remote helpers, 2 hours a day.",
+      "ru": "Привет! Видели ваше резюме. Нужны удалённые помощники, 2 часа в день.",
+      "kk": "Сәлем! Түйіндемеңізді көрдік. Қашықтан көмекшілер керек, күніне 2 сағат."
+     }
+    },
+    {
+     "from": "me",
+     "text": {
+      "en": "What’s the work?",
+      "ru": "Что за работа?",
+      "kk": "Қандай жұмыс?"
+     }
+    },
+    {
+     "from": "them",
+     "text": {
+      "en": "Rate products on Bazar24, 1,500 ₸ per task. You already earned 4,500 for the trial!",
+      "ru": "Оценивать товары на Bazar24, 1 500 ₸ за задание. За пробные вы уже заработали 4 500!",
+      "kk": "Bazar24-те тауарларды бағалау, тапсырмасына 1 500 ₸. Сынақтан 4 500 таптыңыз!"
+     }
+    },
+    {
+     "from": "them",
+     "text": {
+      "en": "Next level pays 5×. Just top up 20,000 to unlock it — it comes back with profit.",
+      "ru": "Следующий уровень платит в 5 раз больше. Пополните 20 000 для разблокировки — вернётся с прибылью.",
+      "kk": "Келесі деңгей 5 есе көп төлейді. Ашу үшін 20 000 салыңыз — пайдасымен қайтады."
+     }
+    },
+    {
+     "from": "them",
+     "text": {
+      "en": "Hurry, the slot closes in 30 minutes.",
+      "ru": "Спешите, место закроется через 30 минут.",
+      "kk": "Асығыңыз, орын 30 минуттан кейін жабылады."
+     }
+    }
+   ],
+   "question": {
+    "en": "At which message does the trap close?",
+    "ru": "На каком сообщении захлопывается ловушка?",
+    "kk": "Қай хабарда тұзақ жабылады?"
+   },
+   "answer_index": 3,
+   "debrief": {
+    "en": "Small ‘earnings’ build trust; message 4 asks you to pay. Message 5 adds pressure.",
+    "ru": "Небольшой «заработок» создаёт доверие; сообщение 4 просит заплатить. Сообщение 5 добавляет давление.",
+    "kk": "Шағын «табыс» сенім қалыптастырады; 4-хабар төлеуді сұрайды. 5-хабар қысым қосады."
+   }
+  },
+  {
+   "key": "conv-2",
+   "mode": "conversation",
+   "competency": "otp_protection",
+   "difficulty": 1,
+   "title": {
+    "en": "The classmate’s favour",
+    "ru": "Просьба одноклассника",
+    "kk": "Сыныптасының өтініші"
+   },
+   "messages": [
+    {
+     "from": "them",
+     "text": {
+      "en": "Hey! It’s Arman from class. Help me vote in a contest? 🙏",
+      "ru": "Привет! Это Арман из класса. Поможешь проголосовать в конкурсе? 🙏",
+      "kk": "Сәлем! Бұл сыныптан Арман. Байқауда дауыс беруге көмектесесің бе? 🙏"
+     }
+    },
+    {
+     "from": "me",
+     "text": {
+      "en": "Sure, how?",
+      "ru": "Конечно, как?",
+      "kk": "Әрине, қалай?"
+     }
+    },
+    {
+     "from": "them",
+     "text": {
+      "en": "You’ll get a code by SMS, just send it to me and I’ll count your vote.",
+      "ru": "Тебе придёт код по СМС, просто пришли его мне, и я засчитаю голос.",
+      "kk": "Саған СМС арқылы код келеді, соны маған жібер, дауысыңды есептеймін."
+     }
+    }
+   ],
+   "question": {
+    "en": "Which message is the attack?",
+    "ru": "Какое сообщение — атака?",
+    "kk": "Қай хабар — шабуыл?"
+   },
+   "answer_index": 2,
+   "debrief": {
+    "en": "The ‘vote code’ is your messenger login code. Arman’s account was probably hijacked the same way.",
+    "ru": "«Код для голосования» — код входа в ваш мессенджер. Аккаунт Армана, скорее всего, взломали так же.",
+    "kk": "«Дауыс беру коды» — мессенджеріңізге кіру коды. Арманның аккаунты да осылай бұзылған болуы мүмкін."
+   }
+  },
+  {
+   "key": "multi-1",
+   "mode": "multi_stage",
+   "competency": "financial_safety",
+   "difficulty": 3,
+   "title": {
+    "en": "Three calls in one afternoon",
+    "ru": "Три звонка за один день",
+    "kk": "Бір күнде үш қоңырау"
+   },
+   "stages": [
+    {
+     "situation": {
+      "en": "Call 1 — ‘Mobile operator’: your number’s contract ends; ‘we’ll send a code to extend it’.",
+      "ru": "Звонок 1 — «оператор связи»: договор на номер заканчивается, «отправим код для продления».",
+      "kk": "1-қоңырау — «ұялы байланыс операторы»: нөмір шарты аяқталады, «ұзарту үшін код жібереміз»."
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "en": "Refuse and hang up",
+        "ru": "Отказаться и положить трубку",
+        "kk": "Бас тартып, тұтқаны қою"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "en": "Read the code",
+        "ru": "Продиктовать код",
+        "kk": "Кодты айту"
+       },
+       "correct": false
+      }
+     ]
+    },
+    {
+     "situation": {
+      "en": "Call 2 — ‘Bank’: “Someone is using your government account to apply for a loan.”",
+      "ru": "Звонок 2 — «банк»: «Кто-то через ваш госаккаунт оформляет кредит».",
+      "kk": "2-қоңырау — «банк»: «Біреу мемлекеттік аккаунтыңыз арқылы несие рәсімдеуде»."
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "en": "Ask what to do",
+        "ru": "Спросить, что делать",
+        "kk": "Не істеу керек екенін сұрау"
+       },
+       "correct": false
+      },
+      {
+       "id": "b",
+       "text": {
+        "en": "Hang up; check my bank and government apps myself",
+        "ru": "Положить трубку; проверить банк и госприложение самостоятельно",
+        "kk": "Тұтқаны қойып; банк пен мемлекеттік қосымшаны өзім тексеру"
+       },
+       "correct": true
+      }
+     ]
+    },
+    {
+     "situation": {
+      "en": "Call 3 — ‘National Bank’: “Move your savings to a protected account, the bank’s staff are involved.”",
+      "ru": "Звонок 3 — «Нацбанк»: «Переведите сбережения на защищённый счёт, сотрудники банка замешаны».",
+      "kk": "3-қоңырау — «Ұлттық Банк»: «Жинағыңызды қорғалған шотқа аударыңыз, банк қызметкерлері қатысы бар»."
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "en": "Refuse — protection never requires moving money",
+        "ru": "Отказаться — защита не требует переводить деньги",
+        "kk": "Бас тарту — қорғау ақша аударуды талап етпейді"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "en": "Move half, keep half",
+        "ru": "Перевести половину, половину оставить",
+        "kk": "Жартысын аударып, жартысын қалдыру"
+       },
+       "correct": false
+      }
+     ]
+    }
+   ],
+   "debrief": {
+    "en": "Each call prepares the next: code → fear → ‘rescue’. Breaking the chain at any step protects you; earlier is easier.",
+    "ru": "Каждый звонок готовит следующий: код → страх → «спасение». Разрыв цепочки на любом шаге защищает; чем раньше, тем легче.",
+    "kk": "Әр қоңырау келесісін дайындайды: код → қорқыныш → «құтқару». Тізбекті кез келген қадамда үзу қорғайды; неғұрлым ерте болса, соғұрлым оңай."
+   }
+  },
+  {
+   "key": "multi-2",
+   "mode": "multi_stage",
+   "competency": "ai_impersonation",
+   "difficulty": 3,
+   "title": {
+    "en": "The voice of your daughter",
+    "ru": "Голос вашей дочери",
+    "kk": "Қызыңыздың дауысы"
+   },
+   "stages": [
+    {
+     "situation": {
+      "en": "A voice note in your daughter’s voice: she lost her phone and is writing from a friend’s.",
+      "ru": "Голосовое голосом дочери: потеряла телефон, пишет с телефона подруги.",
+      "kk": "Қызыңыздың дауысымен дауыстық хабар: телефонын жоғалтып, құрбысының телефонынан жазып отыр."
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "en": "Call her own number and our safe word",
+        "ru": "Позвонить на её номер и спросить кодовое слово",
+        "kk": "Өз нөміріне хабарласып, құпия сөзді сұрау"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "en": "Reply “What happened?”",
+        "ru": "Ответить «Что случилось?»",
+        "kk": "«Не болды?» деп жауап беру"
+       },
+       "correct": false
+      }
+     ]
+    },
+    {
+     "situation": {
+      "en": "‘She’ says she can’t talk and needs 60,000 for a new phone, ‘don’t tell dad’.",
+      "ru": "«Она» пишет, что не может говорить и нужно 60 000 на новый телефон, «папе не говори».",
+      "kk": "«Ол» сөйлесе алмайтынын, жаңа телефонға 60 000 керек екенін, «әкеме айтпа» деп жазады."
+     },
+     "options": [
+      {
+       "id": "a",
+       "text": {
+        "en": "Tell dad and keep trying her real number",
+        "ru": "Рассказать папе и дозваниваться на её номер",
+        "kk": "Әкесіне айтып, нағыз нөміріне хабарласа беру"
+       },
+       "correct": true
+      },
+      {
+       "id": "b",
+       "text": {
+        "en": "Send a smaller amount",
+        "ru": "Отправить меньше",
+        "kk": "Азырақ жіберу"
+       },
+       "correct": false
+      }
+     ]
+    }
+   ],
+   "debrief": {
+    "en": "Cloned voice + new number + secrecy + money. A family safe word defeats it.",
+    "ru": "Клонированный голос + новый номер + секретность + деньги. Семейное кодовое слово это побеждает.",
+    "kk": "Көшірілген дауыс + жаңа нөмір + құпиялық + ақша. Отбасылық құпия сөз мұны жеңеді."
+   }
+  }
+ ]
 }

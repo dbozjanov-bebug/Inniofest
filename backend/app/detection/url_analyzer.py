@@ -207,6 +207,11 @@ def analyze_url(
             if any(t and any(t == tok or (len(tok) >= 4 and tok in t) for tok in tokens) for t in host_tokens):
                 sig.append(UrlSignal("brand_not_official", 0.45, f"mentions '{tokens[0]}' but is not {dom}"))
                 break
+            # look-alike brand inside a subdomain/label, e.g. kaspl.example.site
+            if any(t and len(tok) >= 5 and damerau(t, _skeleton(tok)) == 1
+                   for tok in tokens for t in host_tokens):
+                sig.append(UrlSignal("brand_lookalike", 0.4, f"resembles '{tokens[0]}' but is not {dom}"))
+                break
 
     if reg in SHORTENERS or host_ascii in SHORTENERS:
         sig.append(UrlSignal("url_shortener", 0.2, "final destination hidden"))
