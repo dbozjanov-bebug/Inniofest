@@ -46,7 +46,7 @@ export function Table({ head, rows, caption }: { head: string[]; rows: React.Rea
       <table className="w-full min-w-[36rem] text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead><tr className="border-b border-line text-left text-ink-soft">{head.map((h) => <th key={h} scope="col" className="py-2 pr-4 font-medium">{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-line align-top">{r.map((c, j) => <td key={j} className="py-2 pr-4">{c}</td>)}</tr>)}</tbody>
+        <tbody>{rows.length === 0 && <tr><td colSpan={head.length} className="py-4 text-ink-soft">Nothing here yet.</td></tr>}{rows.map((r, i) => <tr key={i} className="border-b border-line align-top">{r.map((c, j) => <td key={j} className="py-2 pr-4">{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );

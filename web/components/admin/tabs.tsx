@@ -35,7 +35,7 @@ export function Reports({ canPromote }: { canPromote: boolean }) {
   const { err, ok, act } = useAction(() => { list.reload(); clusters.reload(); });
   return (
     <div className="space-y-8">
-      <div className="flex gap-2">{["pending", "needs_info", "verified", "rejected"].map((s) =>
+      <div className="flex flex-wrap gap-2">{["pending", "needs_info", "verified", "rejected"].map((s) =>
         <button key={s} type="button" aria-pressed={status === s} className={`btn ${status === s ? "btn-primary" : "btn-quiet"}`} onClick={() => setStatus(s)}>{s}</button>)}</div>
       <Table caption="reports" head={["Received", "Channel", "Auto verdict", "Category", "Confidence", ""]} rows={(list.data || []).map((r) => [
         when(r.created_at), r.channel, r.auto_verdict, r.auto_category ?? "—", r.confidence + (r.is_duplicate ? " · dup" : ""),
@@ -208,7 +208,7 @@ export function Feedback() {
         <section className="sheet space-y-3 p-5">
           {det.data.masked_text ? <blockquote className="whitespace-pre-wrap font-serif">{det.data.masked_text}</blockquote> : <p className="text-sm text-ink-soft">User did not share text.</p>}
           {det.data.comment && <p className="text-sm">Comment: {det.data.comment}</p>}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-quiet" onClick={() => act(() => api(`/admin/feedback/${open}/review`, { body: { review_status: "reviewed" } }), "Marked reviewed")}>Mark reviewed</button>
             {det.data.masked_text && <button type="button" className="btn btn-primary" onClick={() => act(() => api(`/admin/feedback/${open}/review`, { body: { review_status: "added_to_dataset" } }), "Added to annotation queue")}>Send to dataset</button>}
           </div>

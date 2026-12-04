@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
+from email_validator import EmailNotValidError, validate_email
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -28,7 +29,10 @@ def bootstrap(db) -> dict:
     out = {"content": content.seed(db), "intel": intel_db.seed(db), "purged": purge(db)}
     s = get_settings()
     if s.bootstrap_admin_email and s.bootstrap_admin_password:
-        email = s.bootstrap_admin_email.lower()
+        try:  # same rule as the login form, or the account could never sign in
+            email = validate_email(s.bootstrap_admin_email, check_deliverability=False).normalized.lower()
+        except EmailNotValidError as e:
+            raise RuntimeError(f"QORGAN_BOOTSTRAP_ADMIN_EMAIL is not a valid email address: {e}") from e
         if not db.scalar(select(User.id).where(User.email == email)):
             if password_problems(s.bootstrap_admin_password, email):
                 raise RuntimeError("QORGAN_BOOTSTRAP_ADMIN_PASSWORD is too weak")
