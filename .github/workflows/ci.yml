@@ -86,11 +86,16 @@ jobs:
       - name: Generate throwaway secrets
         run: |
           python3 -m pip install -q cryptography
+          admin_pw="Ci-$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')"
+          echo "::add-mask::$admin_pw"
           {
             echo "POSTGRES_PASSWORD=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
             echo "QORGAN_DATA_KEY=$(python3 -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
             echo "QORGAN_URL_LIVE_INSPECTION=false"
+            echo "QORGAN_BOOTSTRAP_ADMIN_EMAIL=ci-admin@example.com"
+            echo "QORGAN_BOOTSTRAP_ADMIN_PASSWORD=$admin_pw"
           } > .env
+          { echo "E2E_ADMIN_EMAIL=ci-admin@example.com"; echo "E2E_ADMIN_PASSWORD=$admin_pw"; } >> "$GITHUB_ENV"
       - run: docker compose up -d --build --wait
       - uses: actions/setup-node@v4
         with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }

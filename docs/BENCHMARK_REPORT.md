@@ -8,7 +8,7 @@ _Generated 2026-12-04T19:46:13+00:00 by `ml/train_and_evaluate.py` · model `cha
 > * `train.jsonl` — templated seed data (ML training only).
 > * `holdout.jsonl` — hand-written, never trained on, **but used for rule error analysis during development**
 >   (3 tuning iterations). It is therefore a **development set**; its numbers are optimistic.
-> * `test_sealed.jsonl` — hand-written **after tuning stopped**, evaluated once, never used for tuning. This is the
+> * `test_sealed.jsonl` — hand-written **after tuning stopped**, never used for tuning; re-run after later engine changes (see disclosure below). This is the
 >   most honest number here — but it is small and was written by the same team that wrote the rules.
 >
 > **These are internal regression benchmarks, not independent real-world accuracy estimates, and must not be
@@ -29,7 +29,14 @@ _Generated 2026-12-04T19:46:13+00:00 by `ml/train_and_evaluate.py` · model `cha
 |---|---|---|---|---|---|---|---|---|---|
 | ML only @0.5 | 1224 | 0.893 | 0.63 | 0.739 | 0.162 | 0.37 | 0.919 | 0.178 | 0.16 |
 
-## Sealed test (written after tuning; evaluated once) — headline
+## Sealed test (written after tuning) — headline
+
+> **Disclosure (2026-12-04):** the sealed set has now been evaluated more than once. After the first
+> evaluation, two engine changes were made — a `brand_lookalike` URL signal and extra prompt-injection
+> patterns — both driven by failing unit tests, not by sealed-set errors, and the benchmark was re-run.
+> The numbers did not change, but the set can no longer be called untouched. A new sealed set written by
+> someone who has not seen the rules is needed for the next independent measurement.
+
 Positive = verdict `DANGEROUS` or `SUSPICIOUS`. n = 60 (30 scam / 30 legit).
 
 | Model | n | Precision | Recall | F1 | FPR | FNR | PR-AUC | Brier | ECE |
