@@ -104,6 +104,11 @@ export default function RadarPage() {
                       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                         <span className="flex flex-wrap gap-1.5">{th.channels.map((c) => <span key={c} className="chip">{label("ch", c)}</span>)}</span>
                         <span className="flex items-center gap-1 text-clear"><Icon name="check" className="h-4 w-4" />{t(`radar.status.${th.verification_status}` as DictKey)}</span>
+                        {th.sources[0] && (
+                          <a href={th.sources[0].url} target="_blank" rel="noopener noreferrer nofollow" className="text-ink-soft underline underline-offset-2 hover:text-ink">
+                            {t("result.source")}: {th.sources[0].publisher}{th.sources.length > 1 ? ` +${th.sources.length - 1}` : ""}
+                          </a>
+                        )}
                         <Link href={`/app/radar/${th.id}`} className="ml-auto inline-flex min-h-10 items-center gap-1.5 font-semibold text-brand hover:underline">
                           {t("rad2.open")}<Icon name="arrow" className="h-4 w-4" />
                         </Link>

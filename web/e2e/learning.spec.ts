@@ -20,8 +20,10 @@ test("simulator inbox round can be played, scored and explained", async ({ page 
 test("scam radar only shows source-backed records", async ({ page }) => {
   await page.goto("/app/radar");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const records = page.locator("article");
+  const records = page.locator("main ol article");
+  await expect(records.first()).toBeVisible();
   const n = await records.count();
+  expect(n).toBeGreaterThan(0);
   for (let i = 0; i < n; i++) {
     await expect(records.nth(i).locator("a[href^='https://']").first()).toBeVisible();
   }
