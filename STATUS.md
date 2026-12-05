@@ -1,26 +1,26 @@
 # QORGAN — implementation status
 
-_Last updated 2026-12-05, after the v2 web front end and the hosted-demo configuration. Every "DONE" names the test that proves it. A feature counts as DONE only when its real behaviour, its error handling and its tests all exist. Anything that has not been run is labelled as not run._
+_Last updated 2026-12-05, after the Qorgau AI redesign, the first CI runs on GitHub and the "I already replied" recovery steps. Every "DONE" names the test that proves it. A feature counts as DONE only when its real behaviour, its error handling and its tests all exist. Anything that has not been run is labelled as not run._
 
 ## How this was verified
 
 | Check | Result | Command |
 |---|---|---|
-| Backend tests, SQLite | 116 passed | `cd backend && python -m pytest -q` |
+| Backend tests, SQLite | 118 passed | `cd backend && python -m pytest -q` |
 | Backend tests, PostgreSQL 17 | 110 passed on the previous revision; not repeated for the 6 new edge/URL tests | `QORGAN_TEST_DATABASE_URL=postgresql+psycopg://… python -m pytest -q` |
 | Backend tests inside the production API image (Python 3.12, Tesseract kaz/rus/eng) | passed on an earlier revision (109 tests); not repeated after the last changes | CI runs the suite on Python 3.12 with Tesseract |
 | Lint (ruff, including bandit-style `S` rules) | clean | `cd backend && ruff check .` |
 | Dependency audit | pip-audit: no known vulnerabilities; npm audit: 0 | `pip-audit -r requirements.lock`, `npm audit` |
 | Web type-check and production build | passes, 29 routes plus the edge proxy | `cd web && npx tsc --noEmit && npm run build` |
-| End-to-end (Playwright) against the full Docker stack, desktop and Pixel 7 | 83 passed | see [README](README.md#end-to-end-tests) |
-| Accessibility (axe, WCAG 2.1 A/AA) on 16 pages, desktop and mobile, plus horizontal-overflow checks | no serious or critical violations | `web/e2e/a11y.spec.ts` |
+| End-to-end (Playwright), desktop and Pixel 7 | 90 passed, 2 skipped (local dev servers, after the redesign); the CI job runs the same suite against the full Docker stack | see [README](README.md#end-to-end-tests) |
+| Accessibility (axe, WCAG 2.1 A/AA) on 17 pages, desktop and mobile, plus horizontal-overflow checks | no serious or critical violations | `web/e2e/a11y.spec.ts` |
 | Android `:core` (JUnit, including a live round trip to the real API) | 18 passed | `cd mobile/android && ./gradlew :core:test` |
 | Android `:appcheck` (type-checks `app/` against Android 15 classes, manifest policy) | 3 passed | `./gradlew :appcheck:test` |
 | iOS SMS-filter rules (reference evaluator for the Swift code) | 18 passed | `cd mobile/ios/reference && python -m pytest -q` |
 | Backup → delete → restore drill | passed | `scripts/test_backup_restore.sh` |
 | Hosted mode (`QORGAN_EDGE_SECRET`): API refuses calls without the secret, a browser registers, keeps its session and uploads a screenshot through `web/proxy.ts` | passed locally | `backend/tests/test_edge.py`, manual run described in `docs/DEPLOY.md` |
-| Deployment to Vercel + Render + Neon | **not run**: those services can't be reached from the build environment | `docs/DEPLOY.md` |
-| GitHub Actions CI | **not run**: the repository has no remote yet | `.github/workflows/ci.yml` |
+| Hosted demo on Vercel (web + API) | **live**: https://qorgan-dun.vercel.app; a scan, a link check, the Radar and the Academy were checked in a browser against it. No permanent database yet (see below). Render and Neon: not deployed | `docs/DEPLOY.md` |
+| GitHub Actions CI | **all 6 jobs pass** (backend, web, e2e on the Docker stack, Android `:core`/`:appcheck` tests plus `:app:assembleDebug`, iOS `swift test` of `QorganCore`, SMS-filter reference) since commit 2b08ed1 | `.github/workflows/ci.yml` |
 
 ## The 20 acceptance criteria
 
@@ -47,7 +47,7 @@ _Last updated 2026-12-05, after the v2 web front end and the hosted-demo configu
 | 19 | The production build passes tests | **DONE** (locally) | Production images built and the suite run against them (see the table above). **Open:** CI has never run because there is no remote |
 | 20 | No primary interface element is merely decorative | **DONE** | Static audit, 2026-12-04: every `<button>` has a handler or submits a form; every internal link points to an existing route; every query parameter and anchor the UI links to (`?competency=`, `?mode=`, `/radar#id`) is read by its target page. The E2E suites drive the main controls of each flow |
 
-**Summary:** 17 DONE, 3 IN PROGRESS (#2, #5, #17), 0 BLOCKED, 0 NOT IMPLEMENTED. #18 is DONE for the web app only, and #19 is DONE locally only: CI has not run.
+**Summary:** 17 DONE, 3 IN PROGRESS (#2, #5, #17), 0 BLOCKED, 0 NOT IMPLEMENTED. #18 is DONE for the web app only. #19 is DONE: CI passes on GitHub.
 
 ## Components
 
@@ -60,8 +60,8 @@ _Last updated 2026-12-05, after the v2 web front end and the hosted-demo configu
 | Admin console (13 tabs, permission-filtered) | Built and tested | English-only by design |
 | Docker stack (nginx edge, web, api, Postgres, Redis) | Built and run | Read-only containers, all capabilities dropped, non-root |
 | PWA share target | Working | Checked in a browser |
-| Android share flow | **Type-checked, not built** | The Android SDK host (`dl.google.com`) was blocked in the development environment. No APK, emulator or device run |
-| iOS Share Extension + SMS filter | **Not built, not run** | No Swift toolchain was available. Rules are tested through the Python reference |
+| Android share flow | **Builds in CI, not run on a device** | CI assembles the debug APK. No emulator or device run yet |
+| iOS Share Extension + SMS filter | **Core package tested in CI, app not built** | `swift test` of `QorganCore` passes on macOS. The app and its extensions have no Xcode build or device run yet |
 | Push notifications | Not implemented | Roadmap item 3 |
 | Load testing | **Not done** | Only rate limiting was exercised (40 requests → 429 after 30) |
 
@@ -105,17 +105,28 @@ Built from the frontend product specification, on the existing API (no new endpo
 - Public site: landing page (hero, how it works, features, a live demo on invented examples, Academy, gamification, privacy, FAQ), login, registration with password confirmation, an honest forgot-password page (email recovery doesn't exist yet), and three-step onboarding.
 - `/app`: Overview, Scanner (text, conversation, screenshot, link, QR), History (search, filter, confirmed delete), Academy (courses per competency, lessons with steps), Simulator, Challenges (missions, streak, badges, leaderboard), Radar (filters and a page per scheme with its public sources), Profile, Settings (language, privacy, notifications, password, export, account deletion), Family.
 - Loading skeletons, error-with-retry and empty states on every data view; an offline banner.
-- Spec deviations, on purpose: headings use **Onest** instead of Manrope (Manrope lacks Kazakh letters), and status colours have darker text variants so text meets WCAG AA. See `docs/DESIGN_SYSTEM.md`.
+- Spec deviations, on purpose: status colours have darker text variants so text meets WCAG AA. See `docs/DESIGN_SYSTEM.md`.
+
+## Qorgau AI redesign (2026-12-05)
+
+- Brand: Qorgau AI, "Сначала проверь. Потом доверяй.", Q-ring mark with a verification tick, Modern Digital Trust palette (#176B50), Inter only (Manrope and Onest dropped; Inter covers Kazakh letters). The brief's secondary grey #758078 is darkened to #646e67 for small text (AA).
+- One shell for all pages; the home page is the live scanner. Scanner modes: message, link, screenshot (QR stays at `/app/scanner/qr`). The loading state lists only the stages the server runs (from `/health`) and shows each stage's real outcome after the response.
+- Analysis report: risk level, scheme, conclusion, evidence kept apart as confirmed / found in the message / model estimate, highlighted fragments, expandable explanations, links, steps, official contacts.
+- **"I already replied" recovery steps** (`GET /incident`, `content/incident_playbook.json`): for paying, sharing a code, entering card details or installing an app, ordered now / within the hour / today. Shown in dangerous and suspicious reports and at `/app/help`. Every number comes from a source-cited official contact (`test_incident_playbook_references_resolve_and_are_complete`, `test_incident_endpoint_serves_source_cited_contacts`; E2E "after a scam verdict the report tells what to do if you already replied").
+- The scanner suggests the right mode when a lone link is pasted as a message or a whole message as a link; "Share the conclusion" shares the verdict and steps, never the original message (E2E checks the clipboard).
+- Radar: editorial index with category filter and a freshness indicator from `last_confirmed` ("date not stated" when it is missing). Academy: overall progress and a course filter.
 
 ## Hosted demo
 
-`docs/DEPLOY.md` describes a free demo on Vercel (web), Render (API) and Neon (Postgres), with `render.yaml`. The hosted demo shows a banner because those servers are outside Kazakhstan; a real launch needs hosting in Kazakhstan.
+Live at https://qorgan-dun.vercel.app (web) with the API at https://qorgan-api.vercel.app, deployed on every push to `main` (root directories `web` and `backend`). Known limits of this demo: **no permanent database** (SQLite in the function's `/tmp`; accounts and progress can disappear), **no screenshot OCR** (no Tesseract in Vercel's Python runtime; the scanner says so), rate limits are per function instance, and the servers are outside Kazakhstan (a banner says so). `docs/DEPLOY.md` also describes the Render + Neon option.
 
 ## Next priorities
 
-1. **Run CI**: push to a remote and fix anything the macOS and Android jobs reveal. This is the first real Swift compile and the first APK build.
-2. **Native-speaker review** of the Kazakh and Russian UI, lessons and detection lexicons. Then build a consented, double-annotated real-world evaluation set (`docs/ANNOTATION_GUIDELINES.md`), and a fresh sealed set written by someone who has not seen the rules.
-3. **Moderator verification pass** over the seeded threats and contacts (`source_cited` → `verified`).
-4. Measure **OCR on real screenshots**, with character error rate per language.
-5. Load test the Docker stack; then managed key storage and a production hosting decision in Kazakhstan (location, backups, monitoring).
-6. Email-based password recovery (needs an email provider), then remove the "not available yet" page.
+The full plan, with done-criteria per task, is in [`docs/ROADMAP.md`](docs/ROADMAP.md). The first items:
+
+1. **Permanent database** for the hosted demo (Neon connection string needed).
+2. **Screenshot OCR in the hosted API**: move the API to a container host with Tesseract (Render or a host in Kazakhstan).
+3. **Shared rate limits** (Redis) for serverless or multi-worker hosting, then a load test.
+4. **Native-speaker review** of Kazakh and Russian, then a consented, double-annotated real-world evaluation set and a fresh sealed set.
+5. **Moderator verification pass** over the seeded threats and contacts (`source_cited` → `verified`).
+6. Email-based password recovery (needs an email provider).
