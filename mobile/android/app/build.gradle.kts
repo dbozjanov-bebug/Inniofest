@@ -1,7 +1,7 @@
 // NOT BUILT in the development environment: the Android SDK could not be downloaded there.
 // Build with Android Studio or `gradle :app:assembleDebug` on a machine with the SDK.
 plugins {
-    id("com.android.application") version "8.10.1"
+    id("com.android.application")
     kotlin("android")
     kotlin("plugin.serialization")
 }
