@@ -20,7 +20,7 @@ _Last updated 2026-12-05, after the Qorgau AI redesign, the first CI runs on Git
 | Backup → delete → restore drill | passed | `scripts/test_backup_restore.sh` |
 | Hosted mode (`QORGAN_EDGE_SECRET`): API refuses calls without the secret, a browser registers, keeps its session and uploads a screenshot through `web/proxy.ts` | passed locally | `backend/tests/test_edge.py`, manual run described in `docs/DEPLOY.md` |
 | Hosted demo on Vercel (web + API) | **live**: https://qorgan-dun.vercel.app; a scan, a link check, the Radar and the Academy were checked in a browser against it. No permanent database yet (see below). Render and Neon: not deployed | `docs/DEPLOY.md` |
-| GitHub Actions CI | **all 6 jobs pass** (backend, web, e2e on the Docker stack, Android `:core`/`:appcheck` tests plus `:app:assembleDebug`, iOS `swift test` of `QorganCore`, SMS-filter reference) on commit 361691c | `.github/workflows/ci.yml` |
+| GitHub Actions CI | **all 6 jobs pass** (backend, web, e2e on the Docker stack, Android `:core`/`:appcheck` tests plus `:app:assembleDebug`, iOS `swift test` of `QorganCore`, SMS-filter reference) on commit 2cf9974 | `.github/workflows/ci.yml` |
 
 ## The 20 acceptance criteria
 
