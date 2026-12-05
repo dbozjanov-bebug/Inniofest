@@ -25,6 +25,8 @@ API env vars: `QORGAN_ENV=production`, `QORGAN_COOKIE_SECURE=true`, `QORGAN_LLM_
 
 Deploy each from its directory with the Vercel CLI: `vercel link --project <name>`, then `vercel deploy --prod`.
 
+Both projects are also connected to the GitHub repository, so every push to `main` deploys them. Their **Root Directory** setting must be `web` (project `qorgan`) and `backend` (project `qorgan-api`). With the repository root instead, a push builds the API from the wrong folder and replaces the working API with an empty deployment that answers 404.
+
 Limits of this option, on top of those below:
 
 - **No permanent database yet.** Without `QORGAN_DATABASE_URL` the API uses SQLite in the function's `/tmp`. It belongs to one function instance: when Vercel starts a new instance, accounts, history and progress made earlier are gone, and two instances running at once don't see each other's data. Seeded content (Academy, Radar) is recreated on every start. Set `QORGAN_DATABASE_URL` to a Neon connection string and redeploy to fix this.
