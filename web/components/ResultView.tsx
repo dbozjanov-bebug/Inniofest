@@ -10,6 +10,7 @@ import { AnnotatedMessage } from "./AnnotatedMessage";
 import { mlLevelKey } from "./Check";
 import { Icon } from "./Icon";
 import { IncidentHelp } from "./IncidentHelp";
+import { NextStep, SchemeTrack, STAGES, type StageId } from "./SchemeTrack";
 import { ErrorNote, fmtDate } from "./ui";
 
 export const TONE: Record<Verdict, { bar: string; soft: string; text: string }> = {
@@ -109,6 +110,14 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
   const urlSignals = r.urls.reduce((a, u) => a + u.signals.length, 0);
   const ml = r.components.ml;
 
+  // Where the message sits on the four steps of a scheme: signal ids shown by the titles the report already uses.
+  const titleOf = new Map(r.reasons.map((x) => [x.signal, x.title]));
+  const track = Object.fromEntries(STAGES.map((st) => {
+    const ids = r.anatomy?.stages.find((s) => s.id === st)?.signals ?? [];
+    return [st, [...new Set(ids.map((id) => titleOf.get(id) ?? id))]];
+  })) as Record<StageId, string[]>;
+  const furthest = (r.anatomy?.furthest ?? null) as StageId | null;
+
   return (
     <article aria-labelledby="verdict-title" className="enter overflow-hidden rounded-[1.125rem] border border-line bg-felt shadow-[var(--shadow-lift)]">
       {/* 1–3: status, scheme, conclusion */}
@@ -168,6 +177,15 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
         )}
         {r.ocr && r.source === "image" && r.ocr.low_confidence && (
           <p className="flex gap-2 bg-mark-soft/60 px-5 py-3 text-sm sm:px-8"><Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />{t("result.ocr.low")}</p>
+        )}
+
+        {furthest && r.verdict !== "NO_OBVIOUS_THREAT_INDICATORS" && (
+          <section aria-labelledby="an-title" className="px-5 py-6 sm:px-8">
+            <H id="an-title">{t("an.title")}</H>
+            <p className="mt-1 max-w-[68ch] text-sm text-ink-soft">{t("an.lede")}</p>
+            <div className="mt-5"><SchemeTrack found={track} compact /></div>
+            <NextStep furthest={furthest} />
+          </section>
         )}
 
         {/* Evidence tiers: what is confirmed, what was found, what the model thinks */}

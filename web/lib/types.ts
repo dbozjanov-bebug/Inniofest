@@ -25,6 +25,7 @@ export interface AnalysisResult {
   qr_payload?: { kind: string; details: Record<string, unknown> };
   academy: { competency: string | null };
   conversation?: { stages?: string[]; staged?: boolean } | null;
+  anatomy?: { stages: { id: string; signals: string[] }[]; reached: string[]; furthest: string | null };
 }
 export interface User { id: string; email: string; display_name: string; role: string; language: Lang }
 export interface Option { id: string; text: L10n }

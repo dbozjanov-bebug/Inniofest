@@ -54,6 +54,17 @@ The product loop is detect → explain → protect → teach → measure → imp
 | 2.9 | Feedback → analyst queue → dataset → retrain; a model ships only if it is no worse on the sealed set; version shown in the report | Open |
 | 2.10 | Optional "what did you do?" question after a report, stored without content | Open |
 
+### Signature features (what sets the project apart, see `CONCEPT.md`)
+
+| # | Task | State |
+|---|---|---|
+| S.1 | "4 шага мошенника": every report places the message on contact → trust → pressure → extraction, with the signals found at each step and what usually comes next (`anatomy` in the analysis result); the same model on the home page | **Done** |
+| S.2 | "Мне звонят" call mode: eight yes/no questions during a call, advice updates on each answer, nothing is sent to the server (`/app/call`) | **Done** |
+| S.3 | On-device check: the JavaScript engine port (parity with the server engine on 1,705 messages and links) built into the site as an offline mode | Open |
+| S.4 | Academy lesson on the four steps; diagnostic before and after it | Open |
+| S.5 | Simulator debrief by step: where the user stopped, where they should have | Open |
+| S.6 | Call mode in the Android app as a floating button, manual answers, no call or SMS permissions | Open |
+
 ### Stage 3: Radar (in parallel, 2–3 weeks)
 
 3.1 Moderator verification of the 8 seeded threats. 3.2 A weekly review of official sources (National Bank, ARDFM, KZ-CERT, police, eGov); entries unconfirmed for a year go to an archive. 3.3 Regular moderation of user reports (the clustering and k ≥ 5 rule already exist). 3.4 Measure how often a check matches a Radar entry.

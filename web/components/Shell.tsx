@@ -19,6 +19,7 @@ const QUIET = ["/login", "/register", "/forgot-password", "/onboarding"];
 type Item = { href: string; key: DictKey; icon: IconName; match: string[] };
 const SECTIONS: Item[] = [
   { href: "/app/scanner", key: "nav.scanner", icon: "scan", match: ["/app/scanner", "/share"] },
+  { href: "/app/call", key: "call.nav", icon: "phone", match: ["/app/call"] },
   { href: "/app/academy", key: "nav.academy", icon: "book", match: ["/app/academy", "/app/simulator", "/app/challenges"] },
   { href: "/app/radar", key: "nav.radar", icon: "radar", match: ["/app/radar"] },
 ];
@@ -264,6 +265,7 @@ function Footer() {
           <p className="text-sm font-semibold">{t("land.footer.product")}</p>
           <ul className="mt-3 space-y-2 text-sm text-ink-soft">
             <li><Link className="hover:text-ink" href="/app/scanner">{t("nav.scanner")}</Link></li>
+            <li><Link className="hover:text-ink" href="/app/call">{t("call.title")}</Link></li>
             <li><Link className="hover:text-ink" href="/app/academy">{t("nav.academy")}</Link></li>
             <li><Link className="hover:text-ink" href="/app/simulator">{t("nav.simulator")}</Link></li>
             <li><Link className="hover:text-ink" href="/app/radar">{t("nav.radar")}</Link></li>
@@ -324,7 +326,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Footer />
 
       {!quiet && (
-        <nav aria-label={t("nav.group.main")} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-felt/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+        <nav aria-label={t("nav.group.main")} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-felt/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
           {MOBILE.map((i) => {
             const on = isActive(path, i);
             return (

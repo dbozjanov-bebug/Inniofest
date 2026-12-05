@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Scanner } from "@/components/Check";
 import { Icon, type IconName } from "@/components/Icon";
+import { STAGES, type StageId } from "@/components/SchemeTrack";
 import { fmtDate } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import type { DictKey } from "@/lib/dict";
@@ -124,6 +125,33 @@ function AcademyPreview() {
   );
 }
 
+/** The four steps every scheme takes: the idea the report, call mode and academy share. */
+function SchemePath() {
+  const { t } = useApp();
+  const tone: Record<StageId, string> = { contact: "border-ink", trust: "border-ink", pressure: "border-caution-fill", extraction: "border-danger-fill" };
+  return (
+    <section aria-labelledby="path-title" className="border-t border-line bg-felt">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+        <SectionHead id="path-title" title={t("an.home.title")} sub={t("an.home.lede")} />
+        <ol className="grid gap-8 md:grid-cols-4 md:gap-6">
+          {STAGES.map((st, i) => (
+            <li key={st} className={`border-t-4 pt-5 ${tone[st]}`}>
+              <span className="num text-sm font-semibold text-ink-soft">{i + 1} / 4</span>
+              <h3 className={`mt-1 text-2xl font-bold tracking-[-0.02em] ${st === "extraction" ? "text-danger" : st === "pressure" ? "text-caution" : ""}`}>{t(`an.${st}` as DictKey)}</h3>
+              <p className="mt-2 text-ink-soft">{t(`an.${st}.what` as DictKey)}</p>
+              <p className="mt-4 text-[1.05rem] font-medium italic">{t(`an.example.${st}` as DictKey)}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-12 flex flex-col gap-5 rounded-[1.125rem] bg-paper p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+          <p className="max-w-2xl text-lg font-semibold">{t("an.home.rule")}</p>
+          <Link href="/app/call" className="btn btn-primary btn-lg shrink-0"><Icon name="phone" className="h-5 w-5" />{t("an.home.call.cta")}</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const { t } = useApp();
   return (
@@ -144,9 +172,14 @@ export default function Home() {
               <li key={k} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-brand" />{t(k)}</li>
             ))}
           </ul>
-          <Link href="/app/help" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] bg-danger-soft px-4 text-sm font-semibold text-danger hover:bg-danger-soft/70">
-            <Icon name="alert" className="h-4 w-4" />{t("inc.title")}<Icon name="arrow" className="h-4 w-4" />
-          </Link>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/app/call" className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] bg-accent-soft px-4 text-sm font-semibold text-brand-2 hover:bg-accent-soft/70">
+              <Icon name="phone" className="h-4 w-4" />{t("an.home.call")}<Icon name="arrow" className="h-4 w-4" />
+            </Link>
+            <Link href="/app/help" className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] bg-danger-soft px-4 text-sm font-semibold text-danger hover:bg-danger-soft/70">
+              <Icon name="alert" className="h-4 w-4" />{t("inc.title")}<Icon name="arrow" className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -185,6 +218,7 @@ export default function Home() {
         </div>
       </section>
 
+      <SchemePath />
       <LatestRadar />
       <AcademyPreview />
 

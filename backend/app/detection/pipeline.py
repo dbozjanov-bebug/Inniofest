@@ -242,6 +242,25 @@ def _stage_analysis(messages: list[Message], offsets: list[tuple[int, int]], hit
     }
 
 
+STAGE_ORDER = ("contact", "trust", "pressure", "extraction")
+
+
+def _anatomy(hits: list[RuleHit]) -> dict:
+    """Where the text sits on the four-step path every scheme follows: contact, trust, pressure, extraction.
+
+    Built only from risk signals that fired, with the signal ids per step, so the UI can show which
+    words put the message on which step. `furthest` is the latest step reached, or None.
+    """
+    by_stage: dict[str, list[str]] = {st: [] for st in STAGE_ORDER}
+    for h in hits:
+        st = STAGE_OF_SIGNAL.get(h.signal.id)
+        if st and h.signal.kind == "risk" and h.signal.id not in by_stage[st]:
+            by_stage[st].append(h.signal.id)
+    reached = [st for st in STAGE_ORDER if by_stage[st]]
+    return {"stages": [{"id": st, "signals": by_stage[st]} for st in STAGE_ORDER],
+            "reached": reached, "furthest": reached[-1] if reached else None}
+
+
 def _span_out(ev, offsets: list[tuple[int, int]] | None) -> dict:
     out = {"start": ev.start, "end": ev.end, "text": ev.text}
     if offsets:
@@ -414,6 +433,7 @@ def analyze_text(
         })
         if h.signal.manipulation and h.signal.kind in ("risk", "injection"):
             manip[h.signal.manipulation] = None
+    anatomy = _anatomy(hits)
     tm.mark("explain")
 
     # 15 actions
@@ -462,6 +482,7 @@ def analyze_text(
         "disagreement": disagreement,
         "injection_detected": injection,
         "conversation": conversation,
+        "anatomy": anatomy,
         "ocr": ocr_info,
         "academy": {"competency": competency},
         "content_hash": _content_hash(text),

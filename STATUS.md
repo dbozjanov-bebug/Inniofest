@@ -6,14 +6,14 @@ _Last updated 2026-12-05, after the Qorgau AI redesign, the first CI runs on Git
 
 | Check | Result | Command |
 |---|---|---|
-| Backend tests, SQLite | 118 passed | `cd backend && python -m pytest -q` |
+| Backend tests, SQLite | 120 passed | `cd backend && python -m pytest -q` |
 | Backend tests, PostgreSQL 17 | 110 passed on the previous revision; not repeated for the 6 new edge/URL tests | `QORGAN_TEST_DATABASE_URL=postgresql+psycopg://… python -m pytest -q` |
 | Backend tests inside the production API image (Python 3.12, Tesseract kaz/rus/eng) | passed on an earlier revision (109 tests); not repeated after the last changes | CI runs the suite on Python 3.12 with Tesseract |
 | Lint (ruff, including bandit-style `S` rules) | clean | `cd backend && ruff check .` |
 | Dependency audit | pip-audit: no known vulnerabilities; npm audit: 0 | `pip-audit -r requirements.lock`, `npm audit` |
-| Web type-check and production build | passes, 29 routes plus the edge proxy | `cd web && npx tsc --noEmit && npm run build` |
-| End-to-end (Playwright), desktop and Pixel 7 | 90 passed, 2 skipped (local dev servers, after the redesign); the CI job runs the same suite against the full Docker stack | see [README](README.md#end-to-end-tests) |
-| Accessibility (axe, WCAG 2.1 A/AA) on 17 pages, desktop and mobile, plus horizontal-overflow checks | no serious or critical violations | `web/e2e/a11y.spec.ts` |
+| Web type-check and production build | passes, 30 routes plus the edge proxy | `cd web && npx tsc --noEmit && npm run build` |
+| End-to-end (Playwright), desktop and Pixel 7 | 99 passed, 2 skipped (local dev servers, after the signature features); the CI job runs the same suite against the full Docker stack | see [README](README.md#end-to-end-tests) |
+| Accessibility (axe, WCAG 2.1 A/AA) on 18 pages, desktop and mobile, plus horizontal-overflow checks | no serious or critical violations | `web/e2e/a11y.spec.ts` |
 | Android `:core` (JUnit, including a live round trip to the real API) | 18 passed | `cd mobile/android && ./gradlew :core:test` |
 | Android `:appcheck` (type-checks `app/` against Android 15 classes, manifest policy) | 3 passed | `./gradlew :appcheck:test` |
 | iOS SMS-filter rules (reference evaluator for the Swift code) | 18 passed | `cd mobile/ios/reference && python -m pytest -q` |
@@ -115,6 +115,13 @@ Built from the frontend product specification, on the existing API (no new endpo
 - **"I already replied" recovery steps** (`GET /incident`, `content/incident_playbook.json`): for paying, sharing a code, entering card details or installing an app, ordered now / within the hour / today. Shown in dangerous and suspicious reports and at `/app/help`. Every number comes from a source-cited official contact (`test_incident_playbook_references_resolve_and_are_complete`, `test_incident_endpoint_serves_source_cited_contacts`; E2E "after a scam verdict the report tells what to do if you already replied").
 - The scanner suggests the right mode when a lone link is pasted as a message or a whole message as a link; "Share the conclusion" shares the verdict and steps, never the original message (E2E checks the clipboard).
 - Radar: editorial index with category filter and a freshness indicator from `last_confirmed` ("date not stated" when it is missing). Academy: overall progress and a course filter.
+
+## Signature features (2026-12-05)
+
+The positioning, the demo script and what we will measure are in [`docs/CONCEPT.md`](docs/CONCEPT.md).
+
+- **"4 шага мошенника"**: the analysis result carries `anatomy`, the message placed on contact → trust → pressure → extraction from the rule signals (`STAGE_OF_SIGNAL` in `detection/lexicon.py`). The report shows the reached steps, the signs at each and what usually comes next; the home page teaches the model. Tests: `test_anatomy_places_signals_on_the_four_steps`, `test_anatomy_is_empty_without_risk_signals`, E2E "the report places a scam on the four steps of a scheme".
+- **"Мне звонят" call mode** (`/app/call`): eight yes/no questions for use during a call; any "yes" on the last step means "hang up now", any earlier step means "hang up and call back on the official number". Runs in the browser only; the E2E test asserts that no request is made.
 
 ## Hosted demo
 

@@ -126,3 +126,21 @@ def test_normalize_offsets_roundtrip():
         for i in range(len(view.text)):
             a, b = view.to_original(i, i + 1)
             assert 0 <= a < b <= len(s)
+
+
+def test_anatomy_places_signals_on_the_four_steps():
+    r = analyze_text("Здравствуйте! Служба безопасности банка. Подозрительная операция по карте. "
+                     "Срочно продиктуйте код из СМС.", options=PipelineOptions(lang="ru"))
+    a = r["anatomy"]
+    assert [s["id"] for s in a["stages"]] == ["contact", "trust", "pressure", "extraction"]
+    assert a["furthest"] == "extraction"
+    assert "otp_request" in next(s for s in a["stages"] if s["id"] == "extraction")["signals"]
+    assert a["reached"] == [s["id"] for s in a["stages"] if s["signals"]]
+    # Every signal on the path is one the report explains.
+    shown = {x["signal"] for x in r["reasons"]}
+    assert {sig for s in a["stages"] for sig in s["signals"]} <= shown
+
+
+def test_anatomy_is_empty_without_risk_signals():
+    r = analyze_text("Привет! Встречаемся завтра в 7 у кинотеатра, возьми билеты.", options=PipelineOptions(lang="ru"))
+    assert r["anatomy"]["reached"] == [] and r["anatomy"]["furthest"] is None

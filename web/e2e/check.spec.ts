@@ -94,3 +94,49 @@ test("sharing the conclusion copies it without the original message", async ({ p
   expect(copied).not.toContain("148");          // the amount from the message
   expect(copied).not.toContain("dala-bank");    // the link from the message
 });
+
+test("the report places a scam on the four steps of a scheme @mobile", async ({ page }) => {
+  await page.goto("/app/scanner");
+  await page.getByRole("button", { name: /try an example/i }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  const track = page.locator('section[aria-labelledby="an-title"]');
+  await expect(track.getByRole("heading", { name: "The four steps of a scheme" })).toBeVisible();
+  // The example asks for an SMS code: it has reached the last step, and that step lists what was found.
+  await expect(track.locator('li[data-stage="extraction"]')).toHaveAttribute("data-reached", "true");
+  await expect(track.locator('li[data-stage="extraction"] li').first()).toBeVisible();
+  await expect(track.getByText("This is the last step")).toBeVisible();
+});
+
+test("an ordinary message shows no scheme steps", async ({ page }) => {
+  await page.goto("/app/scanner");
+  await page.getByRole("textbox").first().fill("Mum, I'll be late tonight, back around 8. Can you buy bread?");
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.locator("#verdict-title")).toBeVisible();
+  await expect(page.locator("#an-title")).toHaveCount(0);
+});
+
+test("call mode updates its advice from the answers, without any request @mobile", async ({ page }) => {
+  const calls: string[] = [];
+  await page.goto("/app/call");
+  await page.waitForLoadState("networkidle");
+  page.on("request", (r) => { if (r.resourceType() === "fetch" || r.resourceType() === "xhr") calls.push(r.url()); });
+  const q = (id: string) => page.locator(`li[data-q="${id}"]`);
+  const verdict = page.locator("#cv-title + div");
+  await expect(verdict).toContainText("Mark what is happening");
+
+  await q("authority").getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(q("authority").getByRole("button", { name: "Yes", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(verdict).toContainText("call back yourself");
+
+  await q("code").getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(verdict).toContainText("Hang up now");
+  await expect(q("code")).toContainText("Hang up now.");
+  await expect(page.locator('aside li[data-stage="extraction"]')).toHaveAttribute("data-reached", "true");
+  await expect(page.getByRole("link", { name: "What to do now" })).toHaveAttribute("href", "/app/help");
+
+  // Pressing an answer again clears it; "No" everywhere is not a safety promise.
+  await page.getByRole("button", { name: "Start again" }).click();
+  await q("authority").getByRole("button", { name: "No", exact: true }).click();
+  await expect(verdict).toContainText("No signs of a scheme so far");
+  expect(calls).toEqual([]);
+});
