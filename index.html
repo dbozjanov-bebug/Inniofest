@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QORGAN — Сомневайся. Проверяй. Защищайся.</title>
+<meta name="description" content="QORGAN помогает распознать мошенничество в сообщениях, ссылках и звонках в Казахстане и научиться замечать его самостоятельно.">
+<meta name="theme-color" content="#123c38">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M2 26V8h6v5h6V8h6v5h6V8h6v5h6v13' fill='none' stroke='%23123c38' stroke-width='3.2'/%3E%3Crect x='16.5' y='17' width='7' height='9' rx='3.5' fill='%2336a98c'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --brand: #123c38; --brand-2: #1f665b; --accent: #36a98c; --accent-soft: #e3f3ee; --mint: #a8dccb;
+    --ink: #172321; --ink-soft: #4f5f59; --ink-faint: #5c6b66;
+    --paper: #f5f7f6; --felt: #ffffff; --line: #e3eae6; --line-strong: #7a8c85;
+    --mark: #f2c14e; --mark-soft: #fbe7b2;
+    --danger: #b23a3a; --danger-fill: #d94c4c; --danger-soft: #fbe9e8;
+    --caution: #8a5a12; --caution-fill: #e4a23d; --caution-soft: #fcf1dc;
+    --unknown: #4f5f68; --unknown-soft: #e8ecee;
+    --sky: #2f6c99;
+    --r-field: 10px; --r-sheet: 16px;
+    --shadow: 0 1px 2px rgb(18 60 56 / .05), 0 4px 16px -8px rgb(18 60 56 / .08);
+    --sans: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -.015em; margin: 0; text-wrap: balance; color: var(--brand); }
+  p { margin: 0; text-wrap: pretty; }
+  a { color: var(--sky); }
+  :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; z-index: 50; background: var(--brand); color: #fff; padding: 10px 16px; border-radius: var(--r-field); }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+    border-radius: var(--r-field); font: 600 15px/1 var(--sans); text-decoration: none; cursor: pointer; border: 0; white-space: nowrap;
+    transition: background-color .15s, box-shadow .15s; }
+  .btn-lg { min-height: 52px; padding: 0 24px; font-size: 16px; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-2); }
+  .btn-quiet { background: var(--felt); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .btn-quiet:hover { box-shadow: inset 0 0 0 1.5px var(--brand); }
+  .btn-mint { background: var(--mint); color: var(--brand); }
+  .btn-mint:hover { background: #fff; }
+
+  .sheet { background: var(--felt); border: 1px solid var(--line); border-radius: var(--r-sheet); box-shadow: var(--shadow); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; background: var(--paper); color: var(--ink-soft); }
+  .lede { font-size: 19px; color: var(--ink-soft); }
+  .section { padding: 72px 0; }
+  .section-head { max-width: 680px; margin-bottom: 36px; }
+  .section-head h2 { font-size: clamp(28px, 3.4vw, 38px); }
+  .section-head p { margin-top: 12px; }
+  .ico { width: 22px; height: 22px; flex: none; }
+
+  /* header */
+  header.top { position: sticky; top: 0; z-index: 30; background: rgb(255 255 255 / .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--brand); text-decoration: none; font-weight: 800; letter-spacing: .06em; font-size: 18px; }
+  .logo svg { width: 36px; height: 24px; }
+  nav.main { display: flex; gap: 4px; }
+  nav.main a { color: var(--ink-soft); text-decoration: none; font-weight: 500; font-size: 15px; padding: 8px 12px; border-radius: 8px; }
+  nav.main a:hover { color: var(--ink); background: var(--paper); }
+  @media (max-width: 900px) { nav.main { display: none; } }
+
+  /* hero */
+  .hero { background: var(--felt); border-bottom: 1px solid var(--line); }
+  .hero .wrap { display: grid; gap: 48px; padding-top: 64px; padding-bottom: 72px; align-items: center; grid-template-columns: 1.05fr 1fr; }
+  @media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; padding-top: 40px; } }
+  .hero h1 { font-size: clamp(36px, 5.2vw, 58px); font-weight: 800; }
+  .hero .lede { margin-top: 18px; max-width: 34em; }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .pillars { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 28px 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 15px; }
+  .pillars li { display: flex; align-items: center; gap: 8px; }
+  .pillars svg { color: var(--brand-2); width: 18px; height: 18px; }
+
+  /* annotated example */
+  .demo-head { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
+  .demo-head .chip { margin-left: auto; }
+  .demo-body { padding: 20px; display: grid; gap: 16px; }
+  .verdict { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-field); background: var(--danger-soft); color: var(--danger); font-weight: 800; font-size: 19px; }
+  .msg { background: var(--paper); border-radius: var(--r-field); padding: 16px; font-size: 17px; line-height: 1.75; }
+  .mark { background: linear-gradient(transparent 10%, var(--mark) 10%, var(--mark) 90%, transparent 90%); border-radius: 3px; padding: 0 2px;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ref { font-size: .66em; font-weight: 700; vertical-align: super; margin-left: 1px; }
+  .reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px; }
+  .reasons li { display: flex; gap: 10px; align-items: baseline; }
+  .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--mark); font-size: 12px; font-weight: 700; flex: none; }
+  figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-faint); }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+  .steps li { padding: 24px; }
+  .steps li::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--brand); color: #fff; font-weight: 700; margin-bottom: 14px; }
+  .steps h3 { font-size: 20px; }
+  .steps p { margin-top: 6px; color: var(--ink-soft); }
+
+  /* self-check */
+  .check { background: var(--brand); color: #fff; }
+  .check h2 { color: #fff; }
+  .check .section-head p { color: var(--mint); }
+  .check-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .check-grid { grid-template-columns: 1fr; } }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { font-weight: 700; font-size: 18px; margin-bottom: 14px; }
+  .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .signs { grid-template-columns: 1fr; } }
+  .sign { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-field); cursor: pointer;
+    background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .16); transition: background-color .15s, border-color .15s; }
+  .sign:hover { background: rgb(255 255 255 / .1); }
+  .sign:has(input:checked) { background: rgb(168 220 203 / .16); border-color: var(--mint); }
+  .sign input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--mint); flex: none; }
+  .sign b { display: block; font-weight: 600; }
+  .sign span { display: block; font-size: 14px; color: rgb(255 255 255 / .8); margin-top: 2px; }
+  .result { background: var(--felt); color: var(--ink); border-radius: var(--r-sheet); padding: 24px; position: sticky; top: 88px; }
+  .result-band { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-field); font-weight: 800; font-size: 19px; }
+  .tone-none { background: var(--unknown-soft); color: var(--unknown); }
+  .tone-caution { background: var(--caution-soft); color: var(--caution); }
+  .tone-danger { background: var(--danger-soft); color: var(--danger); }
+  .result p { margin-top: 12px; color: var(--ink-soft); }
+  .result ul { margin: 12px 0 0; padding-left: 20px; }
+  .result li { margin-top: 6px; }
+  .result .note { font-size: 14px; color: var(--ink-faint); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+  .result .btn { margin-top: 16px; }
+
+  /* schemes */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .filters button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--felt);
+    color: var(--ink-soft); font: 600 14px var(--sans); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .schemes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 800px) { .schemes { grid-template-columns: 1fr; } }
+  .scheme { padding: 22px; display: flex; flex-direction: column; }
+  .scheme .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-cat { background: var(--danger-soft); color: var(--danger); }
+  .scheme h3 { font-size: 19px; margin-top: 12px; color: var(--ink); }
+  .scheme p { margin-top: 8px; color: var(--ink-soft); }
+  .scheme .do { margin-top: 12px; padding: 12px 14px; background: var(--accent-soft); border-radius: var(--r-field); color: var(--ink); font-size: 15px; }
+  .scheme .do b { color: var(--brand); }
+  .src { margin-top: auto; padding-top: 14px; font-size: 13px; color: var(--ink-faint); }
+  .src a { color: var(--sky); }
+  .scheme[hidden] { display: none; }
+
+  /* contacts */
+  .contacts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 900px) { .contacts { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .contacts { grid-template-columns: 1fr; } }
+  .contact { padding: 20px; display: flex; flex-direction: column; }
+  .contact .val { font-size: 28px; font-weight: 800; color: var(--brand); text-decoration: none; line-height: 1.2; word-break: break-word; }
+  .contact .val.small { font-size: 18px; }
+  .contact h3 { font-size: 16px; color: var(--ink); margin-top: 6px; }
+  .contact p { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+  .warn { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 14px 16px; border-radius: var(--r-field); background: var(--caution-soft); color: var(--caution); font-size: 15px; }
+
+  /* privacy */
+  .two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: start; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  .promises { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .promises li { display: flex; gap: 14px; padding: 16px 18px; }
+  .promises svg { color: var(--brand-2); margin-top: 2px; }
+  .promises b { display: block; }
+  .promises span { color: var(--ink-soft); font-size: 15px; }
+
+  /* faq */
+  .faq { max-width: 820px; }
+  details { border-bottom: 1px solid var(--line); }
+  details:first-of-type { border-top: 1px solid var(--line); }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 18px 4px; font-weight: 600; font-size: 17px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--brand-2); }
+  details[open] summary::after { content: "–"; }
+  details p { padding: 0 4px 18px; color: var(--ink-soft); max-width: 68ch; }
+
+  footer { background: var(--brand); color: var(--mint); padding: 48px 0 32px; font-size: 15px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; }
+  @media (max-width: 700px) { footer .wrap { grid-template-columns: 1fr; } }
+  footer .logo { color: #fff; }
+  footer p { margin-top: 12px; max-width: 42ch; }
+  footer .fine { grid-column: 1 / -1; border-top: 1px solid rgb(255 255 255 / .15); padding-top: 20px; font-size: 13px; color: rgb(255 255 255 / .75); }
+  footer a { color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12 2.2 2.2 4.4-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Zm16 0A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 40 28"><path d="M2 26V8h6v5h6V8h6v5h6V8h6v5h6v13" fill="none" stroke="currentColor" stroke-width="3.2"/><rect x="16.5" y="17" width="7" height="9" rx="3.5" fill="#36a98c"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="QORGAN, в начало"><svg aria-hidden="true"><use href="#i-logo"/></svg>QORGAN</a>
+    <nav class="main" aria-label="Разделы страницы">
+      <a href="#how">Как это работает</a>
+      <a href="#check">Самопроверка</a>
+      <a href="#schemes">Схемы</a>
+      <a href="#contacts">Куда обращаться</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <a class="btn btn-primary" href="#check">Проверить сообщение</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-t">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-t">Сомневайся. Проверяй. Защищайся.</h1>
+        <p class="lede">QORGAN помогает понять, не мошенничество ли пришло вам в СМС, WhatsApp или Telegram, и научиться замечать уловки самостоятельно. На казахском, русском и английском.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="#check"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg>Проверить сообщение</a>
+          <a class="btn btn-quiet btn-lg" href="#schemes">Известные схемы</a>
+        </div>
+        <ul class="pillars">
+          <li><svg aria-hidden="true"><use href="#i-shield"/></svg>Защита</li>
+          <li><svg aria-hidden="true"><use href="#i-book"/></svg>Обучение</li>
+          <li><svg aria-hidden="true"><use href="#i-lock"/></svg>Без хранения ваших сообщений</li>
+        </ul>
+      </div>
+
+      <figure style="margin:0">
+        <div class="sheet" style="overflow:hidden">
+          <div class="demo-head"><svg class="ico" style="width:16px;height:16px" aria-hidden="true"><use href="#i-scan"/></svg>Пример разбора<span class="chip">Учебный пример</span></div>
+          <div class="demo-body">
+            <div class="verdict"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Опасно</div>
+            <p class="msg">Здравствуйте! <span class="mark">Служба безопасности Dala Bank</span><span class="ref">1</span>. По вашей карте зафиксирована подозрительная операция. Чтобы отменить её, <span class="mark">срочно</span><span class="ref">2</span> <span class="mark">продиктуйте код из СМС</span><span class="ref">3</span>.</p>
+            <ol class="reasons">
+              <li><span class="num">1</span>Представляются банком, чтобы вызвать доверие</li>
+              <li><span class="num">2</span>Торопят, чтобы вы не успели подумать</li>
+              <li><span class="num">3</span>Просят одноразовый код: им подтверждают операции от вашего имени</li>
+            </ol>
+          </div>
+        </div>
+        <figcaption>Так QORGAN показывает признаки прямо в тексте. Банк и сообщение выдуманы.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-t">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-t">Три шага, когда сообщение вызывает сомнение</h2>
+        <p class="lede">Мошенники рассчитывают на спешку. Пауза в одну минуту уже защищает.</p>
+      </div>
+      <ol class="steps">
+        <li class="sheet"><h3>Остановитесь</h3><p>Не переходите по ссылке, не перезванивайте на номер из сообщения и ничего не устанавливайте.</p></li>
+        <li class="sheet"><h3>Проверьте</h3><p>Сверьте сообщение с признаками ниже. Если сомневаетесь, свяжитесь с организацией сами, по официальному номеру.</p></li>
+        <li class="sheet"><h3>Действуйте</h3><p>Если вы уже сообщили данные или перевели деньги, сразу позвоните в свой банк и обратитесь в полицию.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section check" id="check" aria-labelledby="check-t">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="check-t">Самопроверка: что вы видите в сообщении?</h2>
+        <p class="lede" style="color:var(--mint)">Отметьте всё, что подходит к вашему сообщению или звонку. Ничего не отправляется: проверка работает только в вашем браузере.</p>
+      </div>
+      <div class="check-grid">
+        <fieldset>
+          <legend>Признаки</legend>
+          <div class="signs">
+            <label class="sign"><input type="checkbox" name="s" value="otp"><span style="margin:0;color:inherit;font-size:inherit"><b>Просят код из СМС</b><span>Или пароль, PIN, CVV-код карты</span></span></label>
+            <label class="sign"><input type="checkbox" name="s" value="urgent"><span style="margin:0;color:inherit;font-size:inherit"><b>Торопят</b><span>«Срочно», «в течение 10 минут», «иначе заблокируют»</span></span></label>
+            <label class="sign"><input type="checkbox" name="s" value="official"><span style="margin:0;color:inherit;font-size:inherit"><b>Представляются банком или госорганом</b><span>Нацбанк, eGov, полиция, «служба безопасности»</span></span></label>
+            <label class="sign"><input type="checkbox" name="s" value="link"><span style="margin:0;color:inherit;font-size:inherit"><b>Ведут на ссылку или форму</b><span>Особенно с адресом, похожим на настоящий</span></span></label>
+            <label class="sign"><input type="checkbox" name="s" value="money"><span style="margin:0;color:inherit;font-size:inherit"><b>Просят перевести деньги</b><span>На «безопасный счёт», «родственнику», «за доставку»</span></span></label>
+            <label class="sign"><input type="checkbox" name="s" value="remote"><span style="margin:0;color:inherit;font-size:inherit"><b>Просят установить приложение</b><span>Или включить демонстрацию экрана</span></span></label>
+            <label class="sign"><input type="checkbox" name="s" value="prize"><span style="margin:0;color:inherit;font-size:inherit"><b>Слишком выгодно</b><span>Выигрыш, выплата, доход без усилий</span></span></label>
+            <label class="sign"><input type="checkbox" name="s" value="secret"><span style="margin:0;color:inherit;font-size:inherit"><b>Просят никому не говорить</b><span>Ни родным, ни сотрудникам банка</span></span></label>
+          </div>
+        </fieldset>
+
+        <div class="result" aria-live="polite" id="result">
+          <div class="result-band tone-none" id="band"><svg class="ico" aria-hidden="true"><use href="#i-eye" id="band-ico"/></svg><span id="band-t">Отметьте признаки</span></div>
+          <p id="result-text">Отметьте слева всё, что вы заметили. Здесь появится подсказка, что делать дальше.</p>
+          <ul id="result-list" hidden></ul>
+          <p class="note">Это памятка, а не анализ сообщения. Отсутствие признаков из списка не доказывает, что сообщение безопасно: мошенники постоянно придумывают новые приёмы.</p>
+          <button type="button" class="btn btn-quiet" id="reset">Сбросить</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="schemes" aria-labelledby="schemes-t">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="schemes-t">Схемы, о которых сообщали в Казахстане</h2>
+        <p class="lede">У каждой записи есть публичный источник. QORGAN не обвиняет конкретных людей или компании.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Фильтр по типу схемы">
+        <button type="button" data-f="all" aria-pressed="true">Все</button>
+        <button type="button" data-f="bank" aria-pressed="false">Под видом банка</button>
+        <button type="button" data-f="gov" aria-pressed="false">Под видом госоргана</button>
+        <button type="button" data-f="web" aria-pressed="false">Ссылки и сайты</button>
+        <button type="button" data-f="other" aria-pressed="false">Другое</button>
+      </div>
+      <ul class="schemes">
+        <li class="sheet scheme" data-c="bank">
+          <div class="chips"><span class="chip chip-cat">Под видом банка</span><span class="chip">Звонок, WhatsApp, Telegram</span></div>
+          <h3>Звонки от имени сотрудников Нацбанка, «защищающих» сбережения</h3>
+          <p>Неизвестные представляются сотрудниками Национального Банка и под предлогом защиты от мошенников выманивают деньги. Нацбанк сообщает, что не звонит гражданам по поводу их счетов.</p>
+          <p class="do"><b>Что делать:</b> прервите разговор. При необходимости обратитесь в Нацбанк только по официальному номеру 1477.</p>
+          <p class="src">Источник: <a href="https://nationalbank.kz/ru/news/informacionnye-soobshcheniya/17599" target="_blank" rel="noopener noreferrer nofollow">Национальный Банк Казахстана</a>, <a href="https://www.zakon.kz/obshestvo/6533029-natsbank-obratilsya-k-kazakhstantsam-so-srochnym-preduprezhdeniem.html" target="_blank" rel="noopener noreferrer nofollow">zakon.kz</a></p>
+        </li>
+        <li class="sheet scheme" data-c="gov">
+          <div class="chips"><span class="chip chip-cat">Кража СМС-кода</span><span class="chip">Звонок, WhatsApp</span></div>
+          <h3>Просят продиктовать СМС-код с номера 1414 (eGov)</h3>
+          <p>Мошенники представляются сотрудниками eGov или ЦОН и просят продиктовать код с официального номера 1414. Этот код даёт доступ к госуслугам от вашего имени.</p>
+          <p class="do"><b>Что делать:</b> никогда не сообщайте коды с 1414. Прервите разговор.</p>
+          <p class="src">Источник: <a href="https://zakon.kz/obshestvo/6477495-k-kazakhstantsam-obratilis-izza-sms-ot-1414.html" target="_blank" rel="noopener noreferrer nofollow">zakon.kz (заявление NITEC)</a>, <a href="https://kazpravda.kz/n/internet-moshenniki-zvonyat-kazahstantsam-pod-vidom-sotrudnikov-egov/" target="_blank" rel="noopener noreferrer nofollow">Казахстанская правда</a></p>
+        </li>
+        <li class="sheet scheme" data-c="gov">
+          <div class="chips"><span class="chip chip-cat">Под видом госоргана</span><span class="chip">СМС, сайт</span></div>
+          <h3>Поддельные страницы «оплаты штрафов» под видом eGov</h3>
+          <p>Сообщения о неоплаченных штрафах ведут на сайт-двойник с формой ввода карты. Госорганы не требуют вводить личные и банковские данные по ссылкам из СМС.</p>
+          <p class="do"><b>Что делать:</b> проверяйте штрафы только на официальном портале или в приложении eGov, открытом самостоятельно.</p>
+          <p class="src">Источник: <a href="https://www.inform.kz/ru/falshiviy-egov-moshenniki-otpravlyayut-kazahstantsam-soobsheniya-o-nalozhenii-shtrafa-03fc5f" target="_blank" rel="noopener noreferrer nofollow">Kazinform</a>, <a href="https://www.zakon.kz/obshestvo/6513921-kakie-shtrafy-ne-stoit-oplachivat-politsiya-srochno-predupredila-kazakhstantsev.html" target="_blank" rel="noopener noreferrer nofollow">zakon.kz (полиция)</a></p>
+        </li>
+        <li class="sheet scheme" data-c="web">
+          <div class="chips"><span class="chip chip-cat">Мошенничество на маркетплейсе</span><span class="chip">Чат площадки</span></div>
+          <h3>«Покупатель» присылает ссылку для «получения оплаты»</h3>
+          <p>Покупатель соглашается на всё, предлагает доставку и присылает ссылку на сайт-двойник, где продавец вводит данные карты. Такой системы переводов на сайте объявлений нет.</p>
+          <p class="do"><b>Что делать:</b> общайтесь внутри площадки и никогда не вводите данные карты, чтобы получить деньги.</p>
+          <p class="src">Источник: <a href="https://informburo.kz/stati/moshennichestvo-na-sayte-olxkz-kak-obezopasit-onlayn-pokupki-.html" target="_blank" rel="noopener noreferrer nofollow">Informburo</a>, <a href="https://www.gov.kz/memleket/entities/prokuror/documents/details/1037852?lang=ru" target="_blank" rel="noopener noreferrer nofollow">Прокуратура (gov.kz)</a></p>
+        </li>
+        <li class="sheet scheme" data-c="web">
+          <div class="chips"><span class="chip chip-cat">Фишинг</span><span class="chip">Сайт</span></div>
+          <h3>Сайты-двойники банков</h3>
+          <p>KZ-CERT сообщал о фишинговых ресурсах, имитирующих homebank.kz, и о сайте, копировавшем Kaspi.kz на похожем домене. Такие страницы собирают логины и данные карт.</p>
+          <p class="do"><b>Что делать:</b> набирайте адрес банка вручную или пользуйтесь официальным приложением. О двойниках сообщайте в KZ-CERT (1400).</p>
+          <p class="src">Источник: <a href="https://sts.kz/en/2022/09/20/vnimanie-fishing-kak-ne-stat-zhertvoj-f/" target="_blank" rel="noopener noreferrer nofollow">ГТС / KZ-CERT</a>, <a href="https://tengrinews.kz/money/sait-dvoinik-kaspikz-nasli-i-zablokirovali-v-kazaxstane-375251/" target="_blank" rel="noopener noreferrer nofollow">Tengrinews</a></p>
+        </li>
+        <li class="sheet scheme" data-c="other">
+          <div class="chips"><span class="chip chip-cat">Удалённый доступ</span><span class="chip">Видеозвонок</span></div>
+          <h3>Демонстрация экрана во время видеозвонка в мессенджере</h3>
+          <p>Под видом банка или службы поддержки просят включить демонстрацию экрана, затем видят коды и управляют банковским приложением.</p>
+          <p class="do"><b>Что делать:</b> не включайте демонстрацию экрана незнакомым. Прервите звонок.</p>
+          <p class="src">Источник: <a href="https://www.malwarebytes.com/cybersecurity/basics/whatsapp-screen-mirroring-fraud" target="_blank" rel="noopener noreferrer nofollow">Malwarebytes</a>, <a href="https://9to5mac.com/2025/10/21/whatsapp-will-now-warn-scam-victims-against-screen-sharing-bank-details/" target="_blank" rel="noopener noreferrer nofollow">9to5Mac</a></p>
+        </li>
+        <li class="sheet scheme" data-c="gov">
+          <div class="chips"><span class="chip chip-cat">Фальшивая выплата</span><span class="chip">Мессенджеры</span></div>
+          <h3>Рассылка о «650 тысячах тенге от eGov»</h3>
+          <p>В рассылке обещали крупную выплату от государства. NITEC подтвердил, что это фейк. По данным KZ-CERT, цель была собрать базу номеров.</p>
+          <p class="do"><b>Что делать:</b> игнорируйте такие сообщения: государственные выплаты не предлагают ссылками в мессенджерах.</p>
+          <p class="src">Источник: <a href="https://www.nur.kz/society/1748777-vyasnilos-kto-i-zacem-otpravlal-soobsenia-o-650-tys-tenge-ot-egov/" target="_blank" rel="noopener noreferrer nofollow">NUR.KZ</a></p>
+        </li>
+        <li class="sheet scheme" data-c="bank">
+          <div class="chips"><span class="chip chip-cat">Кредиты на чужое имя</span></div>
+          <h3>Мошеннические кредиты, оформленные на граждан</h3>
+          <p>Регулятор сообщил примерно о 1,3 тыс. мошеннических займов на 2,1 млрд тенге с начала 2026 года. Граждане могут сами установить запрет на кредиты через eGov.</p>
+          <p class="do"><b>Что делать:</b> рассмотрите добровольный запрет на кредиты в eGov. Никогда не «отменяйте» кредит через звонящего.</p>
+          <p class="src">Источник: <a href="https://www.nur.kz/nurfin/banks/2406065-moshennicheskie-kredity-na-milliardy-tenge-oformili-na-kazahstancev/" target="_blank" rel="noopener noreferrer nofollow">NUR.KZ (со ссылкой на АРРФР)</a></p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="contacts" aria-labelledby="contacts-t" style="background:var(--felt);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="contacts-t">Куда обращаться</h2>
+        <p class="lede">Только официальные контакты. Для каждого указан источник; проверено 4 декабря 2026 г.</p>
+      </div>
+      <ul class="contacts">
+        <li class="sheet contact"><a class="val" href="tel:102">102</a><h3>Полиция (МВД РК)</h3><p>Сообщить о совершённом мошенничестве.</p>
+          <p class="src">Источник: <a href="https://www.gov.kz/situations/733/intro?lang=ru" target="_blank" rel="noopener noreferrer nofollow">gov.kz</a></p></li>
+        <li class="sheet contact"><a class="val small" href="https://qamqor.gov.kz" target="_blank" rel="noopener noreferrer">qamqor.gov.kz</a><h3>Qamqor</h3><p>Подать заявление в полицию онлайн.</p>
+          <p class="src">Источник: <a href="https://www.gov.kz/situations/733/intro?lang=ru" target="_blank" rel="noopener noreferrer nofollow">gov.kz</a></p></li>
+        <li class="sheet contact"><a class="val" href="tel:1400">1400</a><h3>KZ-CERT, круглосуточно</h3><p>Сообщить о фишинговом сайте или киберинциденте. Почта: <a href="mailto:incident@kz-cert.kz">incident@kz-cert.kz</a></p>
+          <p class="src">Источник: <a href="https://sts.kz/en/2022/09/20/vnimanie-fishing-kak-ne-stat-zhertvoj-f/" target="_blank" rel="noopener noreferrer nofollow">Государственная техническая служба</a></p></li>
+        <li class="sheet contact"><a class="val" href="tel:1477">1477</a><h3>Контакт-центр Национального Банка</h3><p>Консультации в рабочие дни, 09:00–18:30. Нацбанк не звонит гражданам по поводу их счетов.</p>
+          <p class="src">Источник: <a href="https://nationalbank.kz/ru/news/informacionnye-soobshcheniya/17599" target="_blank" rel="noopener noreferrer nofollow">nationalbank.kz</a></p></li>
+        <li class="sheet contact"><a class="val" href="tel:1414">1414</a><h3>Контакт-центр eGov</h3><p>Официальный номер eGov. Коды, пришедшие с 1414, нельзя сообщать никому.</p>
+          <p class="src">Источник: <a href="https://zakon.kz/obshestvo/6477495-k-kazakhstantsam-obratilis-izza-sms-ot-1414.html" target="_blank" rel="noopener noreferrer nofollow">zakon.kz (NITEC)</a></p></li>
+        <li class="sheet contact"><span class="val small">Ваш банк</span><h3>Номер с карты или из приложения</h3><p>Звоните по номеру на обратной стороне карты или из официального приложения банка. Не используйте номера из сообщения.</p>
+          <p class="src">Источник: <a href="https://nurbank.kz/en/bank/press-center/releases/1615-sovmestnoe-obraschenie-kazahstanskih-bankov-i-mobilnyh-operatorov/" target="_blank" rel="noopener noreferrer nofollow">совместное обращение банков и операторов</a></p></li>
+      </ul>
+      <p class="warn"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>QORGAN никогда не просит номер карты, пароли, коды из СМС или документы. Кто просит это от имени QORGAN, тот мошенник.</p>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-t">
+    <div class="wrap two">
+      <div class="section-head" style="margin:0">
+        <h2 id="privacy-t">Приватность по умолчанию</h2>
+        <p class="lede">Вы проверяете сообщение, а не отдаёте его нам.</p>
+      </div>
+      <ul class="promises">
+        <li class="sheet"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><div><b>Сообщения не хранятся</b><span>Текст и скриншоты проверяются в памяти. История включается только по вашему выбору и хранит замаскированный, зашифрованный фрагмент.</span></div></li>
+        <li class="sheet"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><div><b>Никаких сторонних ИИ-сервисов</b><span>Содержимое сообщений не отправляется внешним ИИ-провайдерам.</span></div></li>
+        <li class="sheet"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><div><b>Без доступа к СМС и звонкам</b><span>Мобильные приложения не запрашивают доступ к СМС, журналу звонков или контактам.</span></div></li>
+        <li class="sheet"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><div><b>Одна жалоба не делает человека виновным</b><span>Жалобы проверяют модераторы. Одиночное непроверенное сообщение никогда не становится публичным обвинением.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-t" style="padding-top:0">
+    <div class="wrap faq">
+      <div class="section-head"><h2 id="faq-t">Вопросы</h2></div>
+      <details><summary>Что можно проверить в QORGAN?</summary><p>Текст сообщения или целую переписку, скриншот (PNG, JPEG или WebP), веб-адрес и QR-код. Самопроверка на этой странице — короткая памятка; полный разбор с подсветкой признаков делает приложение QORGAN.</p></details>
+      <details><summary>QORGAN скажет, что сообщение безопасно?</summary><p>Нет. Лучший возможный результат — «явных признаков угрозы не найдено». Это не доказывает, что сообщение безопасно, поэтому QORGAN всегда объясняет, на что ещё обратить внимание.</p></details>
+      <details><summary>Что делать, если я уже перевёл деньги или назвал код?</summary><p>Сразу позвоните в свой банк по номеру на карте или в приложении и попросите заблокировать карту и операции. Затем обратитесь в полицию: 102 или онлайн на qamqor.gov.kz.</p></details>
+      <details><summary>Откуда взяты схемы и контакты?</summary><p>Из публичных источников: сообщений госорганов, Национального Банка, KZ-CERT и СМИ. Ссылка на источник указана под каждой записью.</p></details>
+      <details><summary>Это бесплатно?</summary><p>Да. Базовая защита бесплатна, а личные данные о вашей переписке никогда не продаются.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top" aria-label="QORGAN, в начало"><svg aria-hidden="true" style="width:36px;height:24px"><use href="#i-logo"/></svg>QORGAN</a>
+      <p>Платформа цифровой безопасности и киберграмотности для Казахстана. «Qorgan» по-казахски — крепость.</p>
+    </div>
+    <div>
+      <p style="margin-top:0;color:#fff;font-weight:700">Если вы стали жертвой мошенников</p>
+      <p>Позвоните в свой банк, затем в полицию: <a href="tel:102">102</a>. О фишинговом сайте сообщите в KZ-CERT: <a href="tel:1400">1400</a>.</p>
+    </div>
+    <p class="fine">Примеры на этой странице, включая Dala Bank, выдуманы и служат только для обучения. QORGAN не связан с упомянутыми банками и госорганами.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const ADVICE = {
+    otp: "Никому не сообщайте код. Настоящие банки и госорганы его не спрашивают.",
+    urgent: "Спешка — главный инструмент мошенников. Возьмите паузу.",
+    official: "Положите трубку и позвоните в организацию сами, по официальному номеру.",
+    link: "Не открывайте ссылку. Наберите адрес сайта вручную или откройте официальное приложение.",
+    money: "Не переводите деньги. «Безопасных счетов» не существует.",
+    remote: "Не устанавливайте приложения и не включайте демонстрацию экрана по просьбе незнакомых.",
+    prize: "Государственные выплаты и выигрыши не предлагают ссылками в мессенджерах.",
+    secret: "Просьба держать всё в тайне — признак обмана. Расскажите близким.",
+  };
+  const band = document.getElementById("band"), bandT = document.getElementById("band-t"), bandIco = document.getElementById("band-ico");
+  const text = document.getElementById("result-text"), list = document.getElementById("result-list");
+  const boxes = [...document.querySelectorAll('input[name="s"]')];
+
+  function render() {
+    const on = boxes.filter((b) => b.checked).map((b) => b.value);
+    band.className = "result-band " + (on.length >= 2 ? "tone-danger" : on.length === 1 ? "tone-caution" : "tone-none");
+    bandIco.setAttribute("href", on.length ? "#i-alert" : "#i-eye");
+    if (on.length === 0) {
+      bandT.textContent = "Отметьте признаки";
+      text.textContent = "Отметьте слева всё, что вы заметили. Здесь появится подсказка, что делать дальше.";
+    } else if (on.length === 1) {
+      bandT.textContent = "Будьте осторожны";
+      text.textContent = "Один признак сам по себе ещё не доказывает обман, но это повод остановиться и проверить отправителя другим способом.";
+    } else {
+      bandT.textContent = "Похоже на мошенничество";
+      text.textContent = "Несколько признаков сразу — типичная картина мошенничества. Не отвечайте и не выполняйте просьбы из сообщения.";
+    }
+    list.replaceChildren(...on.map((k) => { const li = document.createElement("li"); li.textContent = ADVICE[k]; return li; }));
+    list.hidden = on.length === 0;
+  }
+  boxes.forEach((b) => b.addEventListener("change", render));
+  document.getElementById("reset").addEventListener("click", () => { boxes.forEach((b) => (b.checked = false)); render(); });
+
+  const filters = [...document.querySelectorAll(".filters button")];
+  const cards = [...document.querySelectorAll(".scheme")];
+  filters.forEach((btn) => btn.addEventListener("click", () => {
+    filters.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    const f = btn.dataset.f;
+    cards.forEach((c) => (c.hidden = f !== "all" && c.dataset.c !== f));
+  }));
+})();
+</script>
+</body>
+</html>
