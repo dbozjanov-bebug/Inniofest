@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useApp } from "@/lib/app-context";
+import { DemoBanner } from "./DemoBanner";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { LangSwitch } from "./Shell";
@@ -17,6 +18,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50">{t("common.skip")}</a>
+      <DemoBanner />
       <header className="sticky top-0 z-30 border-b border-line bg-felt/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5 text-brand" aria-label="QORGAN">

@@ -1,23 +1,25 @@
 # QORGAN — implementation status
 
-_Last updated 2026-12-04, at the end of Phase 6. Every "DONE" names the test that proves it. A feature counts as DONE only when its real behaviour, its error handling and its tests all exist. Anything that has not been run is labelled as not run._
+_Last updated 2026-12-05, after the v2 web front end and the hosted-demo configuration. Every "DONE" names the test that proves it. A feature counts as DONE only when its real behaviour, its error handling and its tests all exist. Anything that has not been run is labelled as not run._
 
 ## How this was verified
 
 | Check | Result | Command |
 |---|---|---|
-| Backend tests, SQLite | 110 passed | `cd backend && python -m pytest -q` |
-| Backend tests, PostgreSQL 17 | 110 passed | `QORGAN_TEST_DATABASE_URL=postgresql+psycopg://… python -m pytest -q` |
+| Backend tests, SQLite | 116 passed | `cd backend && python -m pytest -q` |
+| Backend tests, PostgreSQL 17 | 110 passed on the previous revision; not repeated for the 6 new edge/URL tests | `QORGAN_TEST_DATABASE_URL=postgresql+psycopg://… python -m pytest -q` |
 | Backend tests inside the production API image (Python 3.12, Tesseract kaz/rus/eng) | passed on an earlier revision (109 tests); not repeated after the last changes | CI runs the suite on Python 3.12 with Tesseract |
 | Lint (ruff, including bandit-style `S` rules) | clean | `cd backend && ruff check .` |
 | Dependency audit | pip-audit: no known vulnerabilities; npm audit: 0 | `pip-audit -r requirements.lock`, `npm audit` |
-| Web type-check and production build | passes, 28 routes | `cd web && npx tsc --noEmit && npm run build` |
-| End-to-end (Playwright) against the full Docker stack, desktop and Pixel 7 | 63 passed | see [README](README.md#end-to-end-tests) |
-| Accessibility (axe, WCAG 2.1 A/AA) on 12 pages, desktop and mobile | no serious or critical violations | `web/e2e/a11y.spec.ts` |
+| Web type-check and production build | passes, 29 routes plus the edge proxy | `cd web && npx tsc --noEmit && npm run build` |
+| End-to-end (Playwright) against the full Docker stack, desktop and Pixel 7 | 83 passed | see [README](README.md#end-to-end-tests) |
+| Accessibility (axe, WCAG 2.1 A/AA) on 16 pages, desktop and mobile, plus horizontal-overflow checks | no serious or critical violations | `web/e2e/a11y.spec.ts` |
 | Android `:core` (JUnit, including a live round trip to the real API) | 18 passed | `cd mobile/android && ./gradlew :core:test` |
 | Android `:appcheck` (type-checks `app/` against Android 15 classes, manifest policy) | 3 passed | `./gradlew :appcheck:test` |
 | iOS SMS-filter rules (reference evaluator for the Swift code) | 18 passed | `cd mobile/ios/reference && python -m pytest -q` |
 | Backup → delete → restore drill | passed | `scripts/test_backup_restore.sh` |
+| Hosted mode (`QORGAN_EDGE_SECRET`): API refuses calls without the secret, a browser registers, keeps its session and uploads a screenshot through `web/proxy.ts` | passed locally | `backend/tests/test_edge.py`, manual run described in `docs/DEPLOY.md` |
+| Deployment to Vercel + Render + Neon | **not run**: those services can't be reached from the build environment | `docs/DEPLOY.md` |
 | GitHub Actions CI | **not run**: the repository has no remote yet | `.github/workflows/ci.yml` |
 
 ## The 20 acceptance criteria
@@ -96,10 +98,24 @@ _Last updated 2026-12-04, at the end of Phase 6. Every "DONE" names the test tha
 - The privacy notice and policy are **drafts for legal review**. The hosting location must be confirmed by whoever operates the service.
 - See `docs/THREAT_MODEL.md` for the full model.
 
+## Web front end v2 (2026-12-05)
+
+Built from the frontend product specification, on the existing API (no new endpoints were invented):
+
+- Public site: landing page (hero, how it works, features, a live demo on invented examples, Academy, gamification, privacy, FAQ), login, registration with password confirmation, an honest forgot-password page (email recovery doesn't exist yet), and three-step onboarding.
+- `/app`: Overview, Scanner (text, conversation, screenshot, link, QR), History (search, filter, confirmed delete), Academy (courses per competency, lessons with steps), Simulator, Challenges (missions, streak, badges, leaderboard), Radar (filters and a page per scheme with its public sources), Profile, Settings (language, privacy, notifications, password, export, account deletion), Family.
+- Loading skeletons, error-with-retry and empty states on every data view; an offline banner.
+- Spec deviations, on purpose: headings use **Onest** instead of Manrope (Manrope lacks Kazakh letters), and status colours have darker text variants so text meets WCAG AA. See `docs/DESIGN_SYSTEM.md`.
+
+## Hosted demo
+
+`docs/DEPLOY.md` describes a free demo on Vercel (web), Render (API) and Neon (Postgres), with `render.yaml`. The hosted demo shows a banner because those servers are outside Kazakhstan; a real launch needs hosting in Kazakhstan.
+
 ## Next priorities
 
 1. **Run CI**: push to a remote and fix anything the macOS and Android jobs reveal. This is the first real Swift compile and the first APK build.
 2. **Native-speaker review** of the Kazakh and Russian UI, lessons and detection lexicons. Then build a consented, double-annotated real-world evaluation set (`docs/ANNOTATION_GUIDELINES.md`), and a fresh sealed set written by someone who has not seen the rules.
 3. **Moderator verification pass** over the seeded threats and contacts (`source_cited` → `verified`).
 4. Measure **OCR on real screenshots**, with character error rate per language.
-5. Load test the Docker stack; then managed key storage and a production hosting decision (location, backups, monitoring).
+5. Load test the Docker stack; then managed key storage and a production hosting decision in Kazakhstan (location, backups, monitoring).
+6. Email-based password recovery (needs an email provider), then remove the "not available yet" page.

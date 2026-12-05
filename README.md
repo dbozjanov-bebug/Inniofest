@@ -4,9 +4,10 @@
 
 QORGAN helps people in Kazakhstan check a suspicious message, link, screenshot or QR code before they act on it, and learn to spot fraud themselves. It works in Kazakh, Russian and English.
 
-- **Check**: paste text, upload a screenshot, enter a link or scan a QR code. The result names the specific warning signs, highlights them in the original text, says honestly how sure it is, and tells you what to do next. Checking works without an account; content is analysed in memory and not stored.
+- **Scanner**: paste text, upload a screenshot, enter a link or scan a QR code. The result names the specific warning signs, highlights them in the original text, says honestly how sure it is, and tells you what to do next. Checking works without an account; content is analysed in memory and not stored.
 - **Academy**: a short diagnostic builds a personal learning path across 8 competencies, followed by lessons, spaced-repetition reviews and daily tasks.
 - **Scam Simulator**: practise on realistic fake inboxes and conversations, then see what you missed.
+- **Challenges**: daily missions, streaks, badges and an opt-in leaderboard. XP rewards learning only, never checks or reports.
 - **Scam Radar**: schemes reported in Kazakhstan, each with a public source. Community reports are moderated, and a single report never becomes a public accusation.
 - **Family**: shared learning goals with no access to each other's messages.
 
@@ -19,7 +20,7 @@ backend/   FastAPI API, detection engine, learning engine, admin (Python 3.12)
 web/       Next.js web app and PWA, including the admin console
 mobile/    Android share flow (Kotlin) and iOS Share Extension + SMS filter (Swift)
 ml/        dataset builder, training and benchmark scripts
-deploy/    nginx edge proxy config
+deploy/    nginx edge proxy config (render.yaml at the root: hosted API)
 scripts/   backup/restore and API-spec generation
 docs/      PRD, architecture, threat model, privacy draft, API spec, design system, guidelines
 ```
@@ -43,6 +44,8 @@ You need Docker with Compose v2.
    ```
 
 4. Open http://localhost:8080. Only the nginx edge proxy is published, and only on 127.0.0.1.
+
+For a free hosted demo (Vercel + Render + Neon), see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 To back up the database, and to restore a dump into the running stack (restoring replaces the current data):
 

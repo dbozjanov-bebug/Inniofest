@@ -46,7 +46,7 @@ const BASE = d({
   "check.link.label": { en: "Link to check", ru: "Ссылка для проверки", kk: "Тексерілетін сілтеме" },
   "check.link.live": { en: "Also inspect the page from QORGAN’s server (your device never opens it)", ru: "Дополнительно проверить страницу с сервера QORGAN (ваше устройство её не открывает)", kk: "Бетті QORGAN серверінен де тексеру (құрылғыңыз оны ашпайды)" },
   "check.link.submit": { en: "Check link", ru: "Проверить ссылку", kk: "Сілтемені тексеру" },
-  "check.shot.label": { en: "Screenshot (PNG, JPEG or WebP, up to 8 MB)", ru: "Скриншот (PNG, JPEG или WebP, до 8 МБ)", kk: "Скриншот (PNG, JPEG не WebP, 8 МБ дейін)" },
+  "check.shot.label": { en: "Screenshot (PNG, JPEG or WebP, up to {mb} MB)", ru: "Скриншот (PNG, JPEG или WebP, до {mb} МБ)", kk: "Скриншот (PNG, JPEG не WebP, {mb} МБ дейін)" },
   "check.shot.note": { en: "The image is read in memory and deleted right after the check. Text is recognised in Kazakh, Russian and English.", ru: "Изображение обрабатывается в памяти и удаляется сразу после проверки. Текст распознаётся на казахском, русском и английском.", kk: "Сурет жадта өңделіп, тексерістен кейін бірден жойылады. Мәтін қазақ, орыс және ағылшын тілдерінде танылады." },
   "check.shot.submit": { en: "Check screenshot", ru: "Проверить скриншот", kk: "Скриншотты тексеру" },
   "check.qr.camera": { en: "Scan with camera", ru: "Сканировать камерой", kk: "Камерамен сканерлеу" },

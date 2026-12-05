@@ -224,7 +224,9 @@ export function TextChecker({ initialText = "" }: { initialText?: string }) {
 }
 
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
-const MAX = 8 * 1024 * 1024;
+/** Upload limit. The API accepts 8 MB; hosted front ends may set a lower one (Vercel caps request bodies). */
+export const MAX_MB = Number(process.env.NEXT_PUBLIC_QORGAN_MAX_UPLOAD_MB) || 8;
+const MAX = MAX_MB * 1024 * 1024;
 
 export function FileField({ id, label, file, setFile, accept = TYPES.join(","), capture }: {
   id: string; label: string; file: File | null; setFile: (f: File | null) => void; accept?: string; capture?: boolean;
@@ -244,7 +246,7 @@ export function FileField({ id, label, file, setFile, accept = TYPES.join(","), 
     setBad(null);
     if (!f) return;
     if (!TYPES.includes(f.type)) { setBad(t("scan2.badtype")); return; }
-    if (f.size > MAX) { setBad(t("scan2.toobig")); return; }
+    if (f.size > MAX) { setBad(t("scan2.toobig").replace("{mb}", String(MAX_MB))); return; }
     setFile(f);
   }
   return (
@@ -267,7 +269,7 @@ export function FileField({ id, label, file, setFile, accept = TYPES.join(","), 
           className={`flex flex-col items-center rounded-[var(--radius-sheet)] border-2 border-dashed px-6 py-10 text-center transition-colors ${over ? "border-brand bg-accent-soft" : "border-line-strong/50 bg-paper"}`}>
           <span className="grid h-12 w-12 place-items-center rounded-full bg-felt text-brand ring-1 ring-line"><Icon name="upload" /></span>
           <p className="mt-3 font-medium">{t("scan2.drop")}</p>
-          <p className="mt-1 text-sm text-ink-faint">{t("scan2.formats")}</p>
+          <p className="mt-1 text-sm text-ink-faint">{t("scan2.formats").replace("{mb}", String(MAX_MB))}</p>
           <label htmlFor={id} className="btn btn-primary mt-4 cursor-pointer">{t("scan2.choose")}</label>
         </div>
       )}

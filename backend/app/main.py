@@ -14,6 +14,7 @@ from . import intel_db
 from .api import admin, analysis, auth, learning, me, reports
 from .config import get_settings
 from .db import Base, SessionLocal, get_engine, init_engine
+from .edge import TrustedEdgeMiddleware
 from .learning import content
 from .models import User, UserPreferences
 from .retention import purge
@@ -67,6 +68,11 @@ def create_app(database_url: str | None = None, *, seed: bool = True) -> FastAPI
         docs_url=None if s.is_production else f"{API}/docs", openapi_url=f"{API}/openapi.json",
         description="Digital-safety and cyber-literacy API. Risk index is a heuristic score, not a probability.",
     )
+
+    if s.edge_secret:
+        if len(s.edge_secret) < 32:
+            raise RuntimeError("QORGAN_EDGE_SECRET must be at least 32 characters")
+        app.add_middleware(TrustedEdgeMiddleware, secret=s.edge_secret)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):

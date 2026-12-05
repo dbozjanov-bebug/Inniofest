@@ -1,0 +1,33 @@
+# Render Blueprint for the QORGAN API (free plan). Web front end: Vercel (see docs/DEPLOY.md).
+# Values marked sync: false are entered in the Render dashboard when the Blueprint is created.
+services:
+  - type: web
+    name: qorgan-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: PORT                      # the image listens on 8000
+        value: "8000"
+      - key: QORGAN_ENV
+        value: production
+      - key: QORGAN_COOKIE_SECURE
+        value: "true"
+      - key: QORGAN_LLM_PROVIDER       # message content is never sent to third-party AI services
+        value: none
+      - key: QORGAN_URL_LIVE_INSPECTION
+        value: "true"
+      - key: QORGAN_DATABASE_URL       # Neon (or other) Postgres connection string; postgres:// is accepted
+        sync: false
+      - key: QORGAN_DATA_KEY           # Fernet key: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+        sync: false
+      - key: QORGAN_EDGE_SECRET        # same random value as on Vercel, at least 32 characters
+        sync: false
+      - key: QORGAN_BOOTSTRAP_ADMIN_EMAIL     # optional, remove after the first start
+        sync: false
+      - key: QORGAN_BOOTSTRAP_ADMIN_PASSWORD  # optional, remove after the first start
+        sync: false

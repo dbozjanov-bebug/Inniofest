@@ -33,7 +33,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const code = typeof data?.detail === "string" ? data.detail : `http_${res.status}`;
+    const code = typeof data?.detail === "string" ? data.detail : res.status === 413 ? "too_large" : `http_${res.status}`;
     throw new ApiError(res.status, code, data);
   }
   return data as T;

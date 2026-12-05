@@ -8,6 +8,7 @@ import { useApp } from "@/lib/app-context";
 import type { DictKey } from "@/lib/dict";
 import type { Lang } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { DemoBanner } from "./DemoBanner";
 import { Icon, type IconName } from "./Icon";
 import { Logo } from "./Logo";
 import { PublicShell } from "./PublicShell";
@@ -230,6 +231,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
               className="btn btn-ghost btn-icon lg:hidden"><Icon name="menu" /></button>
           </div>
         </header>
+        <DemoBanner />
         <OfflineBanner />
         <main id="main" className="pb-28 lg:pb-0">{children}</main>
       </div>

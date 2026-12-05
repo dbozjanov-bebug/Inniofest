@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileField, ResultSlot, ScannerPage, useRunner } from "@/components/Check";
+import { FileField, MAX_MB, ResultSlot, ScannerPage, useRunner } from "@/components/Check";
 import { ErrorNote } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/app-context";
@@ -22,7 +22,7 @@ export default function ScreenshotPage() {
   return (
     <ScannerPage note={t("check.shot.note")}>
       <form onSubmit={submit} className="sheet space-y-5 p-5 lg:p-7" aria-busy={busy}>
-        <FileField id="shot" label={t("check.shot.label")} file={file} setFile={(f) => { setFile(f); setResult(null); setHint(null); }} />
+        <FileField id="shot" label={t("check.shot.label").replace("{mb}", String(MAX_MB))} file={file} setFile={(f) => { setFile(f); setResult(null); setHint(null); }} />
         {hint && <p role="alert" className="text-sm font-medium text-danger">{hint}</p>}
         <div className="border-t border-line pt-5">
           <button type="submit" className="btn btn-primary btn-lg min-w-52" disabled={busy}>

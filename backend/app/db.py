@@ -17,7 +17,16 @@ _engine: Engine | None = None
 _SessionLocal: sessionmaker[Session] | None = None
 
 
+def normalize_url(url: str) -> str:
+    """Hosted Postgres providers hand out postgres:// or postgresql:// URLs; use the psycopg 3 driver for both."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def _make_engine(url: str) -> Engine:
+    url = normalize_url(url)
     if url.startswith("sqlite"):
         from sqlalchemy.pool import StaticPool
 

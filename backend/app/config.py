@@ -21,6 +21,8 @@ class Settings:
         default_factory=lambda: os.getenv("QORGAN_DATABASE_URL", "sqlite:///./qorgan-dev.db")
     )
     redis_url: str | None = field(default_factory=lambda: os.getenv("QORGAN_REDIS_URL") or None)
+    # Set when the API sits behind a hosted front end (see app/edge.py); empty for the Docker stack.
+    edge_secret: str = field(default_factory=lambda: os.getenv("QORGAN_EDGE_SECRET", ""))
     # 32-byte urlsafe base64 Fernet key used for application-level encryption of stored excerpts.
     data_key: str = field(default_factory=lambda: os.getenv("QORGAN_DATA_KEY", ""))
     cookie_secure: bool = field(default_factory=lambda: _bool("QORGAN_COOKIE_SECURE", False))
