@@ -12,6 +12,28 @@ Redis is optional. Without it the API uses its in-process rate limiter, which is
 
 > **This is a demo, not the production setup.** All three services run outside Kazakhstan. Kazakhstan's personal-data law requires the personal data of its citizens to be stored in the country, so a public launch needs hosting in KZ (the Docker stack in this repository runs anywhere). The hosted demo shows a banner telling visitors not to enter real personal data (`NEXT_PUBLIC_QORGAN_DEMO=1`).
 
+## Option B: everything on Vercel (live demo)
+
+The current demo runs this way: **https://qorgan-dun.vercel.app** (web) and **https://qorgan-api.vercel.app** (API, answers only `/api/v1/health` to anyone; every other path needs the edge secret, so call it through the web URL).
+
+| Project | Root directory | What it is |
+|---|---|---|
+| `qorgan` | `web` | Next.js, same env vars as in step 5 below, `QORGAN_API_URL=https://qorgan-api.vercel.app` |
+| `qorgan-api` | `backend` | FastAPI as one Python function: `backend/api/index.py`, `backend/vercel.json` |
+
+API env vars: `QORGAN_ENV=production`, `QORGAN_COOKIE_SECURE=true`, `QORGAN_LLM_PROVIDER=none`, `QORGAN_URL_LIVE_INSPECTION=true`, `QORGAN_DATA_KEY`, `QORGAN_EDGE_SECRET` (same value as on the web project).
+
+Deploy each from its directory with the Vercel CLI: `vercel link --project <name>`, then `vercel deploy --prod`.
+
+Limits of this option, on top of those below:
+
+- **No permanent database yet.** Without `QORGAN_DATABASE_URL` the API uses SQLite in the function's `/tmp`. It belongs to one function instance: when Vercel starts a new instance, accounts, history and progress made earlier are gone, and two instances running at once don't see each other's data. Seeded content (Academy, Radar) is recreated on every start. Set `QORGAN_DATABASE_URL` to a Neon connection string and redeploy to fix this.
+- **No screenshot OCR.** Tesseract isn't installed in Vercel's Python runtime (`ocr_available: false` in health). Text, link and QR checks work. Render (Docker) has OCR.
+
+Verified on 2026-12-05 against the live URLs: health ok; the API refuses `/api/v1/threats` without the secret (403) and serves it through the web domain; in a browser the scanner example returns "Dangerous"; registration returns 201, leads to onboarding, and the session held for 8 consecutive requests.
+
+## Option A: Vercel + Render + Neon
+
 ## How the pieces connect
 
 ```
