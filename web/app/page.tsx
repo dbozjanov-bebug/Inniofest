@@ -144,6 +144,9 @@ export default function Home() {
               <li key={k} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-brand" />{t(k)}</li>
             ))}
           </ul>
+          <Link href="/app/help" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] bg-danger-soft px-4 text-sm font-semibold text-danger hover:bg-danger-soft/70">
+            <Icon name="alert" className="h-4 w-4" />{t("inc.title")}<Icon name="arrow" className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 

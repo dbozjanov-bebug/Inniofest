@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const PAGES = ["/", "/app", "/app/scanner", "/app/scanner/link", "/app/scanner/screenshot", "/app/scanner/qr", "/app/academy",
-  "/app/simulator", "/app/challenges", "/app/radar", "/app/radar/KZ-2026-0001", "/login", "/register", "/forgot-password", "/onboarding", "/privacy-notice"];
+  "/app/simulator", "/app/challenges", "/app/radar", "/app/radar/KZ-2026-0001", "/app/help", "/login", "/register", "/forgot-password", "/onboarding", "/privacy-notice"];
 
 for (const path of PAGES) {
   test(`no serious accessibility violations on ${path} @mobile`, async ({ page }) => {

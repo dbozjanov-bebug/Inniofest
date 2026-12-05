@@ -51,3 +51,46 @@ test("a screenshot is read by OCR and checked like a message @mobile", async ({ 
   await expect(page.getByText(/безопасности/).first()).toBeVisible();   // the recognised text is shown back
   await expectNoSafeClaim(page);
 });
+
+test("after a scam verdict the report tells what to do if you already replied @mobile", async ({ page }) => {
+  await page.goto("/app/scanner");
+  await page.getByRole("button", { name: /try an example/i }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.locator("#verdict-title")).toHaveText("Dangerous");
+  await expect(page.getByRole("heading", { name: "Already replied to a scammer?" })).toBeVisible();
+  await page.getByRole("button", { name: "I told someone a code or a password" }).click();
+  await expect(page.getByText("Right now").first()).toBeVisible();
+  // Numbers come from official, source-cited contacts and are callable.
+  await expect(page.locator('#inc-steps a[href="tel:102"]')).toBeVisible();
+  await expect(page.locator('#inc-steps a[href="tel:1414"]')).toBeVisible();
+  await expect(page.locator('#inc-steps a[target="_blank"][href^="https://"]').first()).toBeVisible();
+});
+
+test("the help page opens a situation from the address", async ({ page }) => {
+  await page.goto("/app/help?s=paid");
+  await expect(page.getByRole("heading", { level: 1, name: "If you already replied to a scammer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I sent money or paid" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Do not send anything else/)).toBeVisible();
+});
+
+test("the scanner suggests the right mode instead of guessing", async ({ page }) => {
+  await page.goto("/app/scanner");
+  await page.getByRole("textbox").first().fill("kaspl.kz-bonus.site/login");
+  await page.getByRole("button", { name: "Check as a link" }).click();
+  await expect(page).toHaveURL(/\/app\/scanner\/link$/);
+  await expect(page.getByLabel("Link to check")).toHaveValue("kaspl.kz-bonus.site/login");
+});
+
+test("sharing the conclusion copies it without the original message", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/app/scanner");
+  await page.getByRole("button", { name: /try an example/i }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.locator("#verdict-title")).toHaveText("Dangerous");
+  await page.getByRole("button", { name: "Share the conclusion" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "original message is not included" })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("Dangerous");
+  expect(copied).not.toContain("148");          // the amount from the message
+  expect(copied).not.toContain("dala-bank");    // the link from the message
+});

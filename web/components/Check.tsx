@@ -405,6 +405,20 @@ export function Scanner({ initialMode = "text", initialText = "", headingLevel =
               {busy && <><span className="scan-veil" aria-hidden="true" /><span className="scan-line" aria-hidden="true" /></>}
             </div>
 
+            {/* wrong mode? suggest the right one, never switch silently */}
+            {!busy && mode === "text" && !conv && looksLikeUrl(text) && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius-field)] bg-accent-soft px-3 py-2 text-sm">
+                <Icon name="link" className="h-4 w-4 text-brand" />{t("q.hint.isurl")}
+                <button type="button" className="font-semibold text-brand underline underline-offset-2" onClick={() => { setUrl(text.trim()); setMode("link"); }}>{t("q.hint.tolink")}</button>
+              </p>
+            )}
+            {!busy && mode === "link" && /\s/.test(url.trim()) && url.trim().length > 30 && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--radius-field)] bg-accent-soft px-3 py-2 text-sm">
+                <Icon name="message" className="h-4 w-4 text-brand" />{t("q.hint.istext")}
+                <button type="button" className="font-semibold text-brand underline underline-offset-2" onClick={() => { setText(url.slice(0, 8000)); setMode("text"); }}>{t("q.hint.totext")}</button>
+              </p>
+            )}
+
             {/* secondary controls */}
             {mode === "text" && (
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">

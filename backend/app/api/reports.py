@@ -1,6 +1,8 @@
 """Community reports (consented, masked) and the public Scam Radar."""
 from __future__ import annotations
 
+import json
+from functools import lru_cache
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Request, status
@@ -8,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from .. import reports as svc
+from ..detection.intel import CONTENT
 from ..detection.pipeline import PipelineOptions, analyze_text
 from ..intel_db import contact_dict, threat_dict
 from ..models import OfficialContact, Report, ThreatRecord
@@ -70,3 +73,28 @@ def threat(threat_id: str, db: DB):
 def contacts(db: DB):
     """Official contacts with their source and verification date (never invented)."""
     return [contact_dict(c) for c in db.scalars(select(OfficialContact).where(OfficialContact.is_active.is_(True)))]
+
+
+@lru_cache(maxsize=1)
+def _incident_playbook() -> list[dict]:
+    return json.loads((CONTENT / "incident_playbook.json").read_text("utf-8"))["situations"]
+
+
+@router.get("/incident")
+def incident(db: DB):
+    """What to do after already responding to a scammer, ordered by urgency (now / hour / today).
+
+    Every contact and threat a step points to is resolved from the database, so a step only shows
+    an official number that is active and source-cited, and a threat only when it is public.
+    """
+    contacts = {c.id: c for c in db.scalars(select(OfficialContact).where(OfficialContact.is_active.is_(True)))}
+    threats = {t.id: t for t in db.scalars(select(ThreatRecord).where(
+        ThreatRecord.is_public.is_(True), ThreatRecord.verification_status.in_(["source_cited", "verified"])))}
+    out = []
+    for s in _incident_playbook():
+        steps = [{"when": st["when"], "text": st["text"],
+                  "contacts": [contact_dict(contacts[c]) for c in st["contacts"] if c in contacts],
+                  "threats": [{"id": t, "title": threats[t].title} for t in st["threats"] if t in threats]}
+                 for st in s["steps"]]
+        out.append({"id": s["id"], "title": s["title"], "steps": steps})
+    return {"situations": out}

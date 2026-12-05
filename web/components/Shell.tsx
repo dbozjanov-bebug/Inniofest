@@ -241,6 +241,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
         )}
         <ul className="mt-4 border-t border-line pt-2 text-sm">
           <li><Link href="/app/simulator" onClick={onClose} className="flex min-h-11 items-center px-2 text-ink-soft">{t("nav.simulator")}</Link></li>
+          <li><Link href="/app/help" onClick={onClose} className="flex min-h-11 items-center px-2 text-ink-soft">{t("inc.page.title")}</Link></li>
           <li><Link href="/#faq" onClick={onClose} className="flex min-h-11 items-center px-2 text-ink-soft">{t("nav.help")}</Link></li>
           <li><Link href="/privacy-notice" onClick={onClose} className="flex min-h-11 items-center px-2 text-ink-soft">{t("land.footer.privacy")}</Link></li>
         </ul>
@@ -271,6 +272,7 @@ function Footer() {
         <nav aria-label={t("land.footer.info")}>
           <p className="text-sm font-semibold">{t("land.footer.info")}</p>
           <ul className="mt-3 space-y-2 text-sm text-ink-soft">
+            <li><Link className="hover:text-ink" href="/app/help">{t("inc.page.title")}</Link></li>
             <li><Link className="hover:text-ink" href="/privacy-notice">{t("land.footer.privacy")}</Link></li>
             <li><Link className="hover:text-ink" href="/#faq">{t("land.nav.faq")}</Link></li>
           </ul>

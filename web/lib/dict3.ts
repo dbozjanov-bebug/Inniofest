@@ -26,6 +26,15 @@ export const DICT3 = d({
   "q.paste.noimage": { en: "There is no image in the clipboard.", ru: "В буфере обмена нет изображения.", kk: "Алмасу буферінде сурет жоқ." },
   "q.paste.keys": { en: "The browser did not allow reading the clipboard. Press Ctrl+V (⌘V) instead.", ru: "Браузер не разрешил читать буфер обмена. Нажмите Ctrl+V (⌘V).", kk: "Браузер алмасу буферін оқуға рұқсат бермеді. Ctrl+V (⌘V) басыңыз." },
 
+  "q.hint.isurl": { en: "This looks like a single link. The link check shows more about the address.", ru: "Похоже, это одна ссылка. Проверка ссылки покажет об адресе больше.", kk: "Бұл бір сілтеме сияқты. Сілтемені тексеру мекенжай туралы көбірек көрсетеді." },
+  "q.hint.tolink": { en: "Check as a link", ru: "Проверить как ссылку", kk: "Сілтеме ретінде тексеру" },
+  "q.hint.istext": { en: "This looks like a whole message, not just a link.", ru: "Похоже, это целое сообщение, а не только ссылка.", kk: "Бұл жай сілтеме емес, тұтас хабарлама сияқты." },
+  "q.hint.totext": { en: "Check as a message", ru: "Проверить как сообщение", kk: "Хабарлама ретінде тексеру" },
+  "q.share": { en: "Share the conclusion", ru: "Поделиться выводом", kk: "Қорытындымен бөлісу" },
+  "q.share.done": { en: "Copied. The original message is not included.", ru: "Скопировано. Исходное сообщение не включено.", kk: "Көшірілді. Бастапқы хабарлама қосылмаған." },
+  "q.share.fail": { en: "Could not copy. Select the text manually.", ru: "Не удалось скопировать.", kk: "Көшіру мүмкін болмады." },
+  "q.share.what": { en: "What to do", ru: "Что делать", kk: "Не істеу керек" },
+  "q.share.by": { en: "Checked with Qorgau AI", ru: "Проверено в Qorgau AI", kk: "Qorgau AI-да тексерілді" },
   // scan stages (only steps the server really runs)
   "q.st.running": { en: "Analysing", ru: "Идёт анализ", kk: "Талдау жүріп жатыр" },
   "q.st.done": { en: "Analysis complete", ru: "Анализ завершён", kk: "Талдау аяқталды" },
@@ -102,6 +111,19 @@ export const DICT3 = d({
   "q.notsaved": { en: "The text was not stored. Only a content-free record (verdict, signs, hash) is kept for quality checks.", ru: "Текст не сохранён. Для контроля качества хранится только запись без содержимого: вердикт, признаки, хеш.", kk: "Мәтін сақталмады. Сапаны бақылау үшін тек мазмұнсыз жазба сақталады: үкім, белгілер, хеш." },
   "q.fb.note": { en: "Your answer goes to reviewers. The message text is not sent with it.", ru: "Ответ получат специалисты по проверке. Текст сообщения с ним не передаётся.", kk: "Жауапты тексерушілер алады. Хабарлама мәтіні онымен бірге жіберілмейді." },
 
+  // already responded
+  "inc.title": { en: "Already replied to a scammer?", ru: "Уже ответили мошеннику?", kk: "Алаяққа жауап беріп қойдыңыз ба?" },
+  "inc.sub": { en: "Choose what happened. The steps are ordered: start with the first.", ru: "Выберите, что произошло. Шаги идут по порядку: начните с первого.", kk: "Не болғанын таңдаңыз. Қадамдар ретімен берілген: біріншісінен бастаңыз." },
+  "inc.pick": { en: "What happened?", ru: "Что произошло?", kk: "Не болды?" },
+  "inc.calm": { en: "This happens to careful people too. Act step by step; the first steps are the most urgent.", ru: "Это случается и с осторожными людьми. Действуйте по шагам: первые — самые срочные.", kk: "Бұл сақ адамдардың да басына түседі. Қадаммен әрекет етіңіз: алғашқылары ең шұғыл." },
+  "inc.when.now": { en: "Right now", ru: "Прямо сейчас", kk: "Дәл қазір" },
+  "inc.when.hour": { en: "Within the hour", ru: "В течение часа", kk: "Бір сағат ішінде" },
+  "inc.when.today": { en: "Today", ru: "Сегодня", kk: "Бүгін" },
+  "inc.radar": { en: "On the Radar", ru: "На Радаре", kk: "Радарда" },
+  "inc.sources": { en: "Numbers and addresses come from the official sources listed here. Never call numbers from the scam message.", ru: "Номера и адреса взяты из официальных источников, перечисленных здесь. Никогда не звоните по номерам из сообщения мошенника.", kk: "Нөмірлер мен мекенжайлар осы жерде көрсетілген ресми дереккөздерден алынған. Алаяқ хабарламасындағы нөмірлерге ешқашан қоңырау шалмаңыз." },
+  "inc.page.title": { en: "If you already replied to a scammer", ru: "Если вы уже ответили мошеннику", kk: "Егер алаяққа жауап беріп қойсаңыз" },
+  "inc.page.sub": { en: "Paid, shared a code, entered card details or installed an app? Here is what to do, in order.", ru: "Перевели деньги, назвали код, ввели данные карты или установили приложение? Вот что делать — по порядку.", kk: "Ақша аудардыңыз, код айттыңыз, карта деректерін енгіздіңіз не қосымша орнаттыңыз ба? Не істеу керектігі — ретімен." },
+  "inc.page.faq": { en: "Other questions", ru: "Другие вопросы", kk: "Басқа сұрақтар" },
   // home
   "home.trust.1": { en: "Works without an account", ru: "Работает без регистрации", kk: "Тіркелусіз жұмыс істейді" },
   "home.trust.2": { en: "Kazakh, Russian and English", ru: "Казахский, русский и английский", kk: "Қазақ, орыс және ағылшын тілдері" },

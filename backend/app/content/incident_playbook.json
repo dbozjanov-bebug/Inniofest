@@ -1,0 +1,93 @@
+{
+  "_note": "What to do after already responding to a scammer. Every phone number, address and claim comes from an official contact in official_sources.json or a public threat record in threats_seed.json, referenced by id; tests fail if a reference is missing. Steps are ordered by urgency. Kazakh and Russian pending native-speaker review.",
+  "situations": [
+    {
+      "id": "paid",
+      "title": {"en": "I sent money or paid", "ru": "Я перевёл деньги или оплатил", "kk": "Ақша аудардым немесе төледім"},
+      "steps": [
+        {"when": "now", "contacts": ["own-bank"], "threats": [],
+         "text": {"en": "Call your bank on the number on the back of your card or in its official app. Say the payment was fraudulent, ask them to block the card and to try to stop or dispute the transfer.",
+                  "ru": "Позвоните в свой банк по номеру с обратной стороны карты или из официального приложения. Скажите, что платёж мошеннический, попросите заблокировать карту и попытаться остановить или оспорить перевод.",
+                  "kk": "Картаның артындағы немесе ресми қосымшадағы нөмір арқылы банкке қоңырау шалыңыз. Төлем алаяқтық екенін айтып, картаны бұғаттауды және аударымды тоқтатуға не даулауға тырысуды сұраңыз."}},
+        {"when": "now", "contacts": [], "threats": [],
+         "text": {"en": "Do not send anything else, even if someone promises to “return” or “cancel” the payment, or offers to recover the money for a fee.",
+                  "ru": "Больше ничего не переводите, даже если обещают «вернуть» или «отменить» платёж или предлагают вернуть деньги за вознаграждение.",
+                  "kk": "Төлемді «қайтарамыз» не «тоқтатамыз» десе де, ақшаны сыйақыға қайтаруды ұсынса да, басқа ештеңе аудармаңыз."}},
+        {"when": "today", "contacts": ["kz-police-102", "kz-qamqor"], "threats": [],
+         "text": {"en": "Report it to the police: call 102 or file online. Keep the messages, phone numbers, card or account details you paid to, and screenshots.",
+                  "ru": "Сообщите в полицию: позвоните 102 или подайте заявление онлайн. Сохраните переписку, номера телефонов, реквизиты, на которые платили, и скриншоты.",
+                  "kk": "Полицияға хабарлаңыз: 102-ге қоңырау шалыңыз немесе онлайн өтініш беріңіз. Хат алмасуды, телефон нөмірлерін, төлеген деректемелерді және скриншоттарды сақтаңыз."}}
+      ]
+    },
+    {
+      "id": "code",
+      "title": {"en": "I told someone a code or a password", "ru": "Я назвал код из СМС или пароль", "kk": "СМС-кодты не құпиясөзді айтып қойдым"},
+      "steps": [
+        {"when": "now", "contacts": ["own-bank"], "threats": [],
+         "text": {"en": "Call your bank on the number on your card or in its app. Ask them to block the card and sign out all devices from your online banking.",
+                  "ru": "Позвоните в банк по номеру с карты или из приложения. Попросите заблокировать карту и завершить все сеансы в онлайн-банке.",
+                  "kk": "Картадағы не қосымшадағы нөмір арқылы банкке қоңырау шалыңыз. Картаны бұғаттап, онлайн-банктегі барлық сеанстарды аяқтауды сұраңыз."}},
+        {"when": "now", "contacts": ["kz-egov-1414"], "threats": ["KZ-2026-0002"],
+         "text": {"en": "If the code came from 1414 (eGov), call 1414 and say that you shared it.",
+                  "ru": "Если код пришёл с номера 1414 (eGov), позвоните на 1414 и скажите, что сообщили его.",
+                  "kk": "Код 1414 нөмірінен (eGov) келсе, 1414-ке қоңырау шалып, оны айтып қойғаныңызды хабарлаңыз."}},
+        {"when": "hour", "contacts": [], "threats": [],
+         "text": {"en": "From your own device, change the passwords for your bank, eGov and email, and turn on two-step sign-in.",
+                  "ru": "Со своего устройства смените пароли от банка, eGov и почты и включите двухэтапный вход.",
+                  "kk": "Өз құрылғыңыздан банк, eGov және пошта құпиясөздерін ауыстырып, екі сатылы кіруді қосыңыз."}},
+        {"when": "today", "contacts": [], "threats": ["KZ-2026-0008"],
+         "text": {"en": "Check that no loans were taken out in your name, and consider setting a voluntary ban on loans in eGov.",
+                  "ru": "Проверьте, не оформлены ли на вас кредиты, и рассмотрите добровольный запрет на кредиты в eGov.",
+                  "kk": "Атыңызға несие рәсімделмегенін тексеріп, eGov-та несиеге ерікті тыйым салуды қарастырыңыз."}},
+        {"when": "today", "contacts": ["kz-police-102", "kz-qamqor"], "threats": [],
+         "text": {"en": "If money was taken or a loan was opened, report it to the police: 102 or online.",
+                  "ru": "Если списали деньги или оформили кредит, сообщите в полицию: 102 или онлайн.",
+                  "kk": "Ақша шешілсе не несие рәсімделсе, полицияға хабарлаңыз: 102 немесе онлайн."}}
+      ]
+    },
+    {
+      "id": "card",
+      "title": {"en": "I entered card details on a website", "ru": "Я ввёл данные карты на сайте", "kk": "Сайтқа карта деректерін енгіздім"},
+      "steps": [
+        {"when": "now", "contacts": ["own-bank"], "threats": [],
+         "text": {"en": "Call your bank on the number on your card or in its app and ask them to block the card.",
+                  "ru": "Позвоните в банк по номеру с карты или из приложения и попросите заблокировать карту.",
+                  "kk": "Картадағы не қосымшадағы нөмір арқылы банкке қоңырау шалып, картаны бұғаттауды сұраңыз."}},
+        {"when": "hour", "contacts": [], "threats": [],
+         "text": {"en": "Check recent transactions in your bank’s app and tell the bank about any you don’t recognise.",
+                  "ru": "Проверьте последние операции в приложении банка и сообщите банку о незнакомых.",
+                  "kk": "Банк қосымшасында соңғы операцияларды тексеріп, бейтаныстары туралы банкке хабарлаңыз."}},
+        {"when": "today", "contacts": ["kz-cert-1400", "kz-cert-email"], "threats": ["KZ-2026-0005"],
+         "text": {"en": "Report the fake website to KZ-CERT so it can be blocked.",
+                  "ru": "Сообщите о сайте-двойнике в KZ-CERT, чтобы его могли заблокировать.",
+                  "kk": "Жалған сайт бұғатталуы үшін ол туралы KZ-CERT-ке хабарлаңыз."}},
+        {"when": "today", "contacts": ["kz-police-102", "kz-qamqor"], "threats": [],
+         "text": {"en": "If money was taken, report it to the police: 102 or online.",
+                  "ru": "Если списали деньги, сообщите в полицию: 102 или онлайн.",
+                  "kk": "Ақша шешілсе, полицияға хабарлаңыз: 102 немесе онлайн."}}
+      ]
+    },
+    {
+      "id": "app",
+      "title": {"en": "I installed an app or shared my screen", "ru": "Я установил приложение или включил демонстрацию экрана", "kk": "Қосымша орнаттым немесе экранды көрсеттім"},
+      "steps": [
+        {"when": "now", "contacts": [], "threats": ["KZ-2026-0007"],
+         "text": {"en": "End the call and stop screen sharing. Turn on airplane mode so the phone can’t be controlled remotely.",
+                  "ru": "Завершите звонок и выключите демонстрацию экрана. Включите авиарежим, чтобы телефоном нельзя было управлять удалённо.",
+                  "kk": "Қоңырауды аяқтап, экранды көрсетуді өшіріңіз. Телефонды қашықтан басқара алмас үшін ұшақ режимін қосыңыз."}},
+        {"when": "now", "contacts": ["own-bank"], "threats": [],
+         "text": {"en": "From another phone, call your bank on the number on your card and ask them to block the card and online banking.",
+                  "ru": "С другого телефона позвоните в банк по номеру с карты и попросите заблокировать карту и онлайн-банк.",
+                  "kk": "Басқа телефоннан картадағы нөмір арқылы банкке қоңырау шалып, картаны және онлайн-банкті бұғаттауды сұраңыз."}},
+        {"when": "hour", "contacts": [], "threats": [],
+         "text": {"en": "Remove the app you were asked to install. Then change your bank, eGov and email passwords from a device you trust.",
+                  "ru": "Удалите приложение, которое вас попросили установить. Затем смените пароли от банка, eGov и почты с устройства, которому доверяете.",
+                  "kk": "Орнатуды сұраған қосымшаны жойыңыз. Содан кейін сенімді құрылғыдан банк, eGov және пошта құпиясөздерін ауыстырыңыз."}},
+        {"when": "today", "contacts": ["kz-police-102", "kz-qamqor"], "threats": [],
+         "text": {"en": "If money was taken, report it to the police: 102 or online.",
+                  "ru": "Если списали деньги, сообщите в полицию: 102 или онлайн.",
+                  "kk": "Ақша шешілсе, полицияға хабарлаңыз: 102 немесе онлайн."}}
+      ]
+    }
+  ]
+}

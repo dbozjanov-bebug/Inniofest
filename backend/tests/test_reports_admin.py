@@ -97,6 +97,43 @@ def test_contacts_are_source_cited(api):
     assert cs and all(c["source_url"].startswith("https://") and c["retrieved_on"] for c in cs)
 
 
+def test_incident_playbook_references_resolve_and_are_complete():
+    """Every number or threat a recovery step points to must exist in the seeded sources."""
+    import json
+
+    from app.detection.intel import CONTENT
+    play = json.loads((CONTENT / "incident_playbook.json").read_text("utf-8"))["situations"]
+    src = json.loads((CONTENT / "official_sources.json").read_text("utf-8"))
+    contact_ids = {c["id"] for c in src["contacts"]}
+    threat_ids = {t["id"] for t in json.loads((CONTENT / "threats_seed.json").read_text("utf-8"))}
+    assert {s["id"] for s in play} == {"paid", "code", "card", "app"}
+    order = {"now": 0, "hour": 1, "today": 2}
+    for s in play:
+        assert set(s["title"]) == {"en", "ru", "kk"} and all(s["title"].values())
+        assert s["steps"] and s["steps"][0]["when"] == "now"
+        whens = [order[st["when"]] for st in s["steps"]]
+        assert whens == sorted(whens), f"{s['id']}: steps must be ordered by urgency"
+        for st in s["steps"]:
+            assert set(st["text"]) == {"en", "ru", "kk"} and all(st["text"].values())
+            assert set(st["contacts"]) <= contact_ids, st["contacts"]
+            assert set(st["threats"]) <= threat_ids, st["threats"]
+        # The bank is always among the first things to do.
+        assert any("own-bank" in st["contacts"] for st in s["steps"] if st["when"] == "now")
+
+
+def test_incident_endpoint_serves_source_cited_contacts(api):
+    r = api.get("/incident")
+    assert r.status_code == 200
+    sits = r.json()["situations"]
+    assert [s["id"] for s in sits] == ["paid", "code", "card", "app"]
+    shown = [c for s in sits for st in s["steps"] for c in st["contacts"]]
+    assert shown and all(c["source_url"].startswith("https://") and c["retrieved_on"] for c in shown)
+    police = next(st for st in sits[0]["steps"] if st["contacts"] and st["contacts"][0]["id"] == "kz-police-102")
+    assert police["contacts"][0]["value"] == "102"
+    threats = [t for s in sits for st in s["steps"] for t in st["threats"]]
+    assert threats and all(set(t["title"]) >= {"en", "ru", "kk"} for t in threats)
+
+
 def test_content_admin_validation_and_versioning(api):
     api.register()
     assert api.get("/admin/content").status_code == 403

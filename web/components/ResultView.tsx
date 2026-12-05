@@ -9,6 +9,7 @@ import type { AnalysisResult, Reason, Verdict } from "@/lib/types";
 import { AnnotatedMessage } from "./AnnotatedMessage";
 import { mlLevelKey } from "./Check";
 import { Icon } from "./Icon";
+import { IncidentHelp } from "./IncidentHelp";
 import { ErrorNote, fmtDate } from "./ui";
 
 export const TONE: Record<Verdict, { bar: string; soft: string; text: string }> = {
@@ -292,8 +293,17 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
           </section>
         )}
 
+        {(r.verdict === "DANGEROUS" || r.verdict === "SUSPICIOUS") && (
+          <section aria-labelledby="inc-title" className="px-5 py-6 sm:px-8">
+            <H id="inc-title">{t("inc.title")}</H>
+            <p className="mt-1 text-sm text-ink-soft">{t("inc.sub")}</p>
+            <div className="mt-4"><IncidentHelp headingLevel={3} /></div>
+          </section>
+        )}
+
         <div className="flex flex-wrap items-center gap-3 px-5 py-5 sm:px-8">
           {onReset && <button type="button" onClick={onReset} className="btn btn-primary"><Icon name="scan" className="h-4 w-4" />{t("result.again")}</button>}
+          <ShareButton r={r} />
           {r.academy.competency && (
             <Link href={`/app/academy?competency=${r.academy.competency}`} className="btn btn-quiet"><Icon name="book" className="h-4 w-4" />{t("result.learn")}</Link>
           )}
@@ -306,6 +316,37 @@ export function ResultView({ r, onReset }: { r: AnalysisResult; onReset?: () => 
         </div>
       </div>
     </article>
+  );
+}
+
+/** Shares the conclusion and the steps, never the original message (it may hold personal data). */
+function ShareButton({ r }: { r: AnalysisResult }) {
+  const { t } = useApp();
+  const [msg, setMsg] = useState<DictKey | null>(null);
+  async function share() {
+    const text = [
+      `${t("q.share.by")}: ${r.verdict_label}`,
+      r.category_label && r.verdict !== "NO_OBVIOUS_THREAT_INDICATORS" ? `${t("q.scheme")}: ${r.category_label}` : "",
+      t(LEVEL[r.verdict].sum),
+      r.actions.length ? `${t("q.share.what")}:\n${r.actions.map((a, i) => `${i + 1}. ${a}`).join("\n")}` : "",
+      window.location.origin,
+    ].filter(Boolean).join("\n\n");
+    try {
+      if (typeof navigator.share === "function" && matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setMsg("q.share.done");
+    } catch (e) {
+      if ((e as Error)?.name !== "AbortError") setMsg("q.share.fail");
+    }
+  }
+  return (
+    <>
+      <button type="button" onClick={share} className="btn btn-quiet"><Icon name="paste" className="h-4 w-4" />{t("q.share")}</button>
+      {msg && <span role="status" className="text-sm text-ink-soft">{t(msg)}</span>}
+    </>
   );
 }
 
