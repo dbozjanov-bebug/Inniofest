@@ -26,7 +26,7 @@ test("a user report reaches moderation and an admin verifies it", async ({ brows
   await user.goto("/app/scanner");
   await user.getByRole("textbox").first().fill(
     `Dala Bank security: your card is blocked. Tell us the SMS code now, case ${marker}. Call +7 701 555 0199.`);
-  await user.getByRole("button", { name: "Check message" }).click();
+  await user.getByRole("button", { name: "Check", exact: true }).click();
   await expect(user.locator("#verdict-title")).toBeVisible();
   await user.getByLabel(/masked copy of this text is stored/).check();
   await user.getByRole("button", { name: "Send report" }).click();

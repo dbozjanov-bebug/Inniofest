@@ -40,7 +40,7 @@ export default function Onboarding() {
 
       {step === 1 && (
         <section aria-labelledby="s1" className="mt-8">
-          <h1 id="s1" className="text-3xl font-bold text-brand">{t("onb.1.title")}</h1>
+          <h1 id="s1" className="text-3xl font-bold">{t("onb.1.title")}</h1>
           <ul className="mt-8 space-y-3">
             {PILLARS.map(([i, k, d]) => (
               <li key={k} className="sheet flex gap-4 p-5">
@@ -54,7 +54,7 @@ export default function Onboarding() {
 
       {step === 2 && (
         <section aria-labelledby="s2" className="mt-8">
-          <h1 id="s2" className="text-3xl font-bold text-brand">{t("onb.2.title")}</h1>
+          <h1 id="s2" className="text-3xl font-bold">{t("onb.2.title")}</h1>
           <p className="mt-2 text-ink-soft">{t("onb.2.d")}</p>
           <div role="radiogroup" aria-labelledby="s2" className="mt-8 grid gap-3">
             {LANGS.map((l) => (
@@ -72,7 +72,7 @@ export default function Onboarding() {
       {step === 3 && (
         <section aria-labelledby="s3" className="mt-8">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-brand"><Icon name="target" className="h-7 w-7" /></span>
-          <h1 id="s3" className="mt-5 text-3xl font-bold text-brand">{t("onb.3.title")}</h1>
+          <h1 id="s3" className="mt-5 text-3xl font-bold">{t("onb.3.title")}</h1>
           <p className="mt-3 text-lg text-ink-soft">{t("onb.3.d")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/app/academy/diagnostic" className="btn btn-primary btn-lg">{t("onb.3.cta")}</Link>

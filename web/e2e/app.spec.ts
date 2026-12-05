@@ -11,7 +11,7 @@ test("old addresses redirect to the new /app routes", async ({ page }) => {
 
 test("scanner validates empty input and oversized or wrong files on the client", async ({ page }) => {
   await page.goto("/app/scanner");
-  await page.getByRole("button", { name: "Check message" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Paste the text of the message" })).toBeVisible();
 
   await page.goto("/app/scanner/screenshot");
@@ -47,7 +47,7 @@ test("a new account: onboarding, overview, challenges, then history, no admin ac
   await page.goto("/app/scanner");
   await page.getByRole("button", { name: /try an example/i }).click();
   await page.getByLabel(/Save to my history/).check();
-  await page.getByRole("button", { name: "Check message" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.locator("#verdict-title")).toHaveText("Dangerous");
 
   await page.goto("/app/history");

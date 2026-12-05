@@ -162,7 +162,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <p className="text-sm text-mint">{t("auth.why")}</p>
       </section>
       <section className="mx-auto w-full max-w-md self-center">
-        <h1 className="text-3xl font-bold text-brand">{t(mode === "login" ? "auth.login.title" : "auth.register.title")}</h1>
+        <h1 className="text-3xl font-bold">{t(mode === "login" ? "auth.login.title" : "auth.register.title")}</h1>
         <p className="mb-7 mt-2 text-ink-soft lg:hidden">{t("auth.why")}</p>
         <div className="mt-6"><Suspense><Form mode={mode} /></Suspense></div>
       </section>

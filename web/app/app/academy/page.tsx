@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { COMP_ICON, Icon } from "@/components/Icon";
 import { ErrorNote, Loading, Meter, Page } from "@/components/ui";
 import { errText, useApp } from "@/lib/app-context";
@@ -23,6 +23,7 @@ function Inner() {
   const lessons = useApi<Lesson[]>("/academy/lessons");
   const profile = useApi<Profile>(user ? "/academy/profile" : null);
   const path = useApi<Path>(user ? "/academy/path" : null);
+  const [only, setOnly] = useState<string>("");
 
   if ((comps.error && !comps.data) || (lessons.error && !lessons.data)) return (
     <div className="space-y-3"><ErrorNote text={errText(t, comps.error ?? lessons.error ?? "generic")} />
@@ -32,16 +33,20 @@ function Inner() {
   const prof = new Map(profile.data?.competencies.map((c) => [c.id, c]) ?? []);
   const ordered = [...comps.data].sort((a, b) => (a.id === focus ? -1 : b.id === focus ? 1 : a.order - b.order));
   const needDiag = user && profile.data && !profile.data.diagnostic_taken;
+  const total = lessons.data.length;
+  const doneAll = lessons.data.filter((l) => l.completed).length;
+  const mastered = profile.data?.competencies.filter((c) => c.mastered).length ?? 0;
+  const visible = only ? ordered.filter((c) => c.id === only) : ordered;
 
   return (
     <>
       {needDiag && (
-        <section className="mb-8 flex flex-col gap-4 rounded-[var(--radius-sheet)] bg-brand p-6 text-white sm:flex-row sm:items-center sm:justify-between lg:p-7">
+        <section className="mb-8 flex flex-col gap-4 rounded-[var(--radius-sheet)] bg-brand-2 p-6 text-white sm:flex-row sm:items-center sm:justify-between lg:p-7">
           <div>
-            <h2 className="text-xl font-bold">{t("ac2.diag.title")}</h2>
+            <h2 className="text-xl font-bold text-white">{t("ac2.diag.title")}</h2>
             <p className="mt-1 max-w-xl text-mint">{t("ac2.diag.text")}</p>
           </div>
-          <Link href="/app/academy/diagnostic" className="btn btn-lg shrink-0 bg-mint text-brand hover:bg-white">{t("ac2.diag.cta")}</Link>
+          <Link href="/app/academy/diagnostic" className="btn btn-lg shrink-0 bg-white text-brand-2 hover:bg-mint">{t("ac2.diag.cta")}</Link>
         </section>
       )}
 
@@ -77,15 +82,35 @@ function Inner() {
       )}
 
       <section aria-labelledby="all">
+        <div className="mb-6 grid gap-6 border-y border-line py-5 sm:grid-cols-2">
+          <div>
+            <p className="text-sm text-ink-soft">{t("ac3.lessons.of").replace("{n}", String(doneAll)).replace("{m}", String(total))}</p>
+            <div className="mt-2"><Meter value={total ? doneAll / total : 0} label={t("ac2.lessons")} /></div>
+          </div>
+          {user && profile.data && (
+            <div>
+              <p className="text-sm text-ink-soft">{t("ac3.skills.of").replace("{n}", String(mastered)).replace("{m}", String(comps.data.length))}</p>
+              <div className="mt-2"><Meter value={comps.data.length ? mastered / comps.data.length : 0} label={t("ac.mastered")} /></div>
+            </div>
+          )}
+        </div>
         <h2 id="all" className="mb-4 text-xl font-bold">{t("ac2.courses")}</h2>
+        <div role="group" aria-label={t("ac2.courses")} className="mb-6 flex flex-wrap gap-2">
+          {[{ id: "", label: t("radar.cat.all") }, ...ordered.map((c) => ({ id: c.id, label: pick(c.name) }))].map((c) => (
+            <button key={c.id || "all"} type="button" aria-pressed={only === c.id} onClick={() => setOnly(c.id)}
+              className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors ${only === c.id ? "bg-ink text-white" : "bg-felt text-ink ring-1 ring-line hover:ring-line-strong"}`}>
+              {c.label}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-4 lg:grid-cols-2">
-          {ordered.map((c) => {
+          {visible.map((c) => {
             const st = prof.get(c.id);
             const ls = lessons.data!.filter((l) => l.competency === c.id);
             const done = ls.filter((l) => l.completed).length;
             return (
               <article key={c.id} id={c.id} aria-labelledby={`c-${c.id}`}
-                className={`sheet flex flex-col p-5 lg:p-6 ${c.id === focus ? "ring-2 ring-mark" : ""}`}>
+                className={`sheet flex flex-col p-5 transition-shadow hover:shadow-[var(--shadow-lift)] lg:p-6 ${c.id === focus ? "ring-2 ring-mark" : ""}`}>
                 <div className="flex items-start gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-brand">
                     <Icon name={COMP_ICON[c.id] ?? "book"} />

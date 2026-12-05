@@ -18,3 +18,12 @@ export function useLabel() {
     return s === k ? v.replace(/_/g, " ") : s;
   };
 }
+
+/** Freshness of a Radar entry from its last confirmation date. No date means "not stated", never "fresh". */
+export function freshness(iso: string | null): { key: DictKey; dot: string } {
+  if (!iso) return { key: "radar.fresh.none", dot: "bg-line-strong/50" };
+  const days = (Date.now() - new Date(iso + "T00:00:00").getTime()) / 864e5;
+  if (days <= 90) return { key: "radar.fresh.new", dot: "bg-accent" };
+  if (days <= 365) return { key: "radar.fresh.mid", dot: "bg-caution-fill" };
+  return { key: "radar.fresh.old", dot: "bg-line-strong" };
+}

@@ -72,7 +72,7 @@ function Guest() {
   const { t } = useApp();
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-5 py-7 lg:px-10 lg:py-10">
-      <h1 className="text-[1.75rem] font-bold text-brand lg:text-3xl">{t("nav.overview")}</h1>
+      <h1 className="text-[1.75rem] font-bold lg:text-3xl">{t("nav.overview")}</h1>
       <ScannerCard />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="sheet p-6">
@@ -117,7 +117,7 @@ export default function Overview() {
     <div className="mx-auto w-full max-w-6xl px-5 py-7 lg:px-10 lg:py-10">
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[1.75rem] font-bold text-brand lg:text-3xl">{t("dash2.welcome")}, {user.display_name}</h1>
+          <h1 className="text-[1.75rem] font-bold lg:text-3xl">{t("dash2.welcome")}, {user.display_name}</h1>
           <p className="mt-2 text-ink-soft">{t("dash2.sub")}</p>
         </div>
         {prog.data && (

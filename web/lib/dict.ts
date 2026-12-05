@@ -1,12 +1,13 @@
 // UI strings. Kazakh and Russian strings are pending native-speaker review (see docs/STATUS.md).
 import { DICT2 } from "./dict2";
+import { DICT3 } from "./dict3";
 import type { Lang } from "./types";
 
 type Entry = Record<Lang, string>;
 const d = <T extends Record<string, Entry>>(x: T) => x;
 
 const BASE = d({
-  "brand.slogan": { en: "Think. Verify. Stay protected.", ru: "Сомневайся. Проверяй. Защищайся.", kk: "Күмәндан. Тексер. Қорған." },
+  "brand.slogan": { en: "Verify first. Trust after.", ru: "Сначала проверь. Потом доверяй.", kk: "Алдымен тексер. Содан соң сен." },
   "nav.check": { en: "Check", ru: "Проверить", kk: "Тексеру" },
   "nav.dashboard": { en: "Today", ru: "Сегодня", kk: "Бүгін" },
   "nav.academy": { en: "Academy", ru: "Академия", kk: "Академия" },
@@ -26,7 +27,7 @@ const BASE = d({
   "nav.more": { en: "More", ru: "Ещё", kk: "Тағы" },
 
   "check.title": { en: "Is this message a scam?", ru: "Это сообщение — мошенничество?", kk: "Бұл хабар алаяқтық па?" },
-  "check.lede": { en: "Paste an SMS, a WhatsApp or Telegram message, or an email. QORGAN shows which words are warning signs and what to do next. Nothing you paste is stored unless you turn on history.", ru: "Вставьте СМС, сообщение из WhatsApp или Telegram, письмо. QORGAN покажет, какие слова — тревожные признаки, и что делать дальше. Текст не сохраняется, если вы не включили историю.", kk: "СМС, WhatsApp не Telegram хабарын, хатты қойыңыз. QORGAN қай сөздер қауіп белгісі екенін және әрі қарай не істеу керегін көрсетеді. Тарихты қоспасаңыз, мәтін сақталмайды." },
+  "check.lede": { en: "Paste an SMS, a WhatsApp or Telegram message, or an email. Qorgau shows which words are warning signs and what to do next. Nothing you paste is stored unless you turn on history.", ru: "Вставьте СМС, сообщение из WhatsApp или Telegram, письмо. Qorgau покажет, какие слова — тревожные признаки, и что делать дальше. Текст не сохраняется, если вы не включили историю.", kk: "СМС, WhatsApp не Telegram хабарын, хатты қойыңыз. Qorgau қай сөздер қауіп белгісі екенін және әрі қарай не істеу керегін көрсетеді. Тарихты қоспасаңыз, мәтін сақталмайды." },
   "check.placeholder": { en: "Paste the message here", ru: "Вставьте сообщение сюда", kk: "Хабарды осында қойыңыз" },
   "check.submit": { en: "Check message", ru: "Проверить сообщение", kk: "Хабарды тексеру" },
   "check.checking": { en: "Checking…", ru: "Проверяем…", kk: "Тексеріп жатырмыз…" },
@@ -38,13 +39,13 @@ const BASE = d({
   "check.mode.link": { en: "Link", ru: "Ссылка", kk: "Сілтеме" },
   "check.mode.qr": { en: "QR code", ru: "QR-код", kk: "QR-код" },
   "check.save": { en: "Save to my history (masked and encrypted)", ru: "Сохранить в историю (замаскировано и зашифровано)", kk: "Тарихқа сақтау (жасырылған және шифрланған)" },
-  "check.never": { en: "QORGAN never asks for your card number, passwords, SMS codes or ID documents. Remove them from the text if you can — they are masked automatically anyway.", ru: "QORGAN никогда не просит номер карты, пароли, СМС-коды или документы. Уберите их из текста, если можете — они всё равно маскируются автоматически.", kk: "QORGAN ешқашан карта нөмірін, құпиясөзді, СМС кодын не құжатты сұрамайды. Мүмкін болса, оларды мәтіннен алып тастаңыз — бәрібір автоматты түрде жасырылады." },
+  "check.never": { en: "Qorgau never asks for your card number, passwords, SMS codes or ID documents. Remove them from the text if you can — they are masked automatically anyway.", ru: "Qorgau никогда не просит номер карты, пароли, СМС-коды или документы. Уберите их из текста, если можете — они всё равно маскируются автоматически.", kk: "Qorgau ешқашан карта нөмірін, құпиясөзді, СМС кодын не құжатты сұрамайды. Мүмкін болса, оларды мәтіннен алып тастаңыз — бәрібір автоматты түрде жасырылады." },
   "check.conv.add": { en: "Add message", ru: "Добавить сообщение", kk: "Хабар қосу" },
   "check.conv.them": { en: "Them", ru: "Собеседник", kk: "Ол" },
   "check.conv.me": { en: "Me", ru: "Я", kk: "Мен" },
   "check.conv.remove": { en: "Remove", ru: "Удалить", kk: "Өшіру" },
   "check.link.label": { en: "Link to check", ru: "Ссылка для проверки", kk: "Тексерілетін сілтеме" },
-  "check.link.live": { en: "Also inspect the page from QORGAN’s server (your device never opens it)", ru: "Дополнительно проверить страницу с сервера QORGAN (ваше устройство её не открывает)", kk: "Бетті QORGAN серверінен де тексеру (құрылғыңыз оны ашпайды)" },
+  "check.link.live": { en: "Also inspect the page from Qorgau’s server (your device never opens it)", ru: "Дополнительно проверить страницу с сервера Qorgau (ваше устройство её не открывает)", kk: "Бетті Qorgau серверінен де тексеру (құрылғыңыз оны ашпайды)" },
   "check.link.submit": { en: "Check link", ru: "Проверить ссылку", kk: "Сілтемені тексеру" },
   "check.shot.label": { en: "Screenshot (PNG, JPEG or WebP, up to {mb} MB)", ru: "Скриншот (PNG, JPEG или WebP, до {mb} МБ)", kk: "Скриншот (PNG, JPEG не WebP, {mb} МБ дейін)" },
   "check.shot.note": { en: "The image is read in memory and deleted right after the check. Text is recognised in Kazakh, Russian and English.", ru: "Изображение обрабатывается в памяти и удаляется сразу после проверки. Текст распознаётся на казахском, русском и английском.", kk: "Сурет жадта өңделіп, тексерістен кейін бірден жойылады. Мәтін қазақ, орыс және ағылшын тілдерінде танылады." },
@@ -53,7 +54,7 @@ const BASE = d({
   "check.qr.stop": { en: "Stop camera", ru: "Остановить камеру", kk: "Камераны тоқтату" },
   "check.qr.upload": { en: "Or upload a photo of the QR code", ru: "Или загрузите фото QR-кода", kk: "Немесе QR-код фотосын жүктеңіз" },
   "check.qr.nocamera": { en: "This browser can’t read QR codes from the camera. Upload a photo instead.", ru: "Этот браузер не умеет читать QR с камеры. Загрузите фото.", kk: "Бұл браузер камерадан QR оқи алмайды. Фото жүктеңіз." },
-  "check.qr.note": { en: "QORGAN reads the code without opening it.", ru: "QORGAN читает код, не открывая его.", kk: "QORGAN кодты ашпай оқиды." },
+  "check.qr.note": { en: "Qorgau reads the code without opening it.", ru: "Qorgau читает код, не открывая его.", kk: "Qorgau кодты ашпай оқиды." },
 
   "result.title": { en: "Result", ru: "Результат", kk: "Нәтиже" },
   "result.why": { en: "Why", ru: "Почему", kk: "Неге" },
@@ -86,7 +87,7 @@ const BASE = d({
   "result.live.unavailable": { en: "The page could not be inspected; the verdict is based on the address only.", ru: "Страницу проверить не удалось; вывод основан только на адресе.", kk: "Бетті тексеру мүмкін болмады; қорытынды тек мекенжайға негізделген." },
   "result.none": { en: "No warning signs found in this text. That does not prove it is genuine: if it asks for money, codes or personal data, verify through a channel you choose yourself.", ru: "В тексте не найдено тревожных признаков. Это не доказывает, что сообщение настоящее: если просят деньги, коды или личные данные, проверьте через канал, который выберете сами.", kk: "Мәтіннен қауіп белгілері табылмады. Бұл оның шынайы екенін дәлелдемейді: ақша, код не жеке дерек сұраса, өзіңіз таңдаған арна арқылы тексеріңіз." },
 
-  "report.title": { en: "Report to QORGAN", ru: "Сообщить в QORGAN", kk: "QORGAN-ға хабарлау" },
+  "report.title": { en: "Report to Qorgau", ru: "Сообщить в Qorgau", kk: "Qorgau-ға хабарлау" },
   "report.body": { en: "A masked copy (phone numbers, cards and IINs replaced) is reviewed by moderators and helps warn others. A single report never publicly accuses a person or number.", ru: "Замаскированная копия (номера, карты и ИИН заменены) проверяется модераторами и помогает предупредить других. Одна жалоба никогда не становится публичным обвинением человека или номера.", kk: "Жасырылған көшірме (нөмір, карта, ЖСН ауыстырылған) модераторлармен тексеріліп, басқаларды ескертуге көмектеседі. Бір хабар ешқашан адамды не нөмірді жария айыптауға айналмайды." },
   "report.consent": { en: "I agree that a masked copy of this text is stored and reviewed.", ru: "Я согласен(на), что замаскированная копия текста будет сохранена и проверена.", kk: "Мәтіннің жасырылған көшірмесі сақталып, тексерілетініне келісемін." },
   "report.send": { en: "Send report", ru: "Отправить", kk: "Жіберу" },
@@ -110,7 +111,7 @@ const BASE = d({
   "auth.hasaccount": { en: "Already have an account?", ru: "Уже есть аккаунт?", kk: "Аккаунт бар ма?" },
   "auth.why": { en: "Checking messages works without an account. An account saves your learning progress.", ru: "Проверка сообщений работает без аккаунта. Аккаунт сохраняет прогресс обучения.", kk: "Хабарды тексеру аккаунтсыз жұмыс істейді. Аккаунт оқу барысын сақтайды." },
 
-  "err.network_error": { en: "Can’t reach QORGAN. Check your connection and try again.", ru: "Нет связи с QORGAN. Проверьте подключение и повторите.", kk: "QORGAN-ға қосылу мүмкін емес. Байланысты тексеріп, қайталаңыз." },
+  "err.network_error": { en: "Can’t reach Qorgau. Check your connection and try again.", ru: "Нет связи с Qorgau. Проверьте подключение и повторите.", kk: "Qorgau-ға қосылу мүмкін емес. Байланысты тексеріп, қайталаңыз." },
   "err.rate_limited": { en: "Too many requests. Wait a minute and try again.", ru: "Слишком много запросов. Подождите минуту.", kk: "Сұраныс тым көп. Бір минут күтіңіз." },
   "err.invalid_credentials": { en: "Email or password is incorrect.", ru: "Неверная почта или пароль.", kk: "Пошта не құпиясөз қате." },
   "err.too_many_attempts": { en: "Too many sign-in attempts. Try again in 15 minutes.", ru: "Слишком много попыток входа. Повторите через 15 минут.", kk: "Кіру әрекеті тым көп. 15 минуттан кейін қайталаңыз." },
@@ -239,7 +240,7 @@ const BASE = d({
   "radar.contacts": { en: "Where to report", ru: "Куда обращаться", kk: "Қайда хабарласу керек" },
 
   "hist.title": { en: "History", ru: "История", kk: "Тарих" },
-  "hist.off": { en: "History is off. QORGAN doesn’t keep what you check. Turn it on in privacy settings to keep masked, encrypted excerpts.", ru: "История выключена. QORGAN не хранит то, что вы проверяете. Включите её в настройках, чтобы сохранять замаскированные зашифрованные фрагменты.", kk: "Тарих өшірулі. QORGAN тексергеніңізді сақтамайды. Жасырылған, шифрланған үзінділерді сақтау үшін баптауда қосыңыз." },
+  "hist.off": { en: "History is off. Qorgau doesn’t keep what you check. Turn it on in privacy settings to keep masked, encrypted excerpts.", ru: "История выключена. Qorgau не хранит то, что вы проверяете. Включите её в настройках, чтобы сохранять замаскированные зашифрованные фрагменты.", kk: "Тарих өшірулі. Qorgau тексергеніңізді сақтамайды. Жасырылған, шифрланған үзінділерді сақтау үшін баптауда қосыңыз." },
   "hist.empty": { en: "Nothing saved yet. Tick ‘Save to my history’ when you check a message.", ru: "Пока ничего не сохранено. Отметьте «Сохранить в историю» при проверке.", kk: "Әзірге ештеңе сақталмаған. Тексергенде «Тарихқа сақтау» белгісін қойыңыз." },
   "hist.delete": { en: "Delete", ru: "Удалить", kk: "Өшіру" },
   "hist.clear": { en: "Delete all history", ru: "Удалить всю историю", kk: "Бүкіл тарихты өшіру" },
@@ -259,7 +260,7 @@ const BASE = d({
   "priv.save": { en: "Save settings", ru: "Сохранить настройки", kk: "Баптауды сақтау" },
   "priv.saved": { en: "Settings saved", ru: "Настройки сохранены", kk: "Баптау сақталды" },
   "priv.export": { en: "Download my data", ru: "Скачать мои данные", kk: "Деректерімді жүктеу" },
-  "priv.export.d": { en: "Everything QORGAN stores about you, as a JSON file.", ru: "Всё, что QORGAN хранит о вас, в виде файла JSON.", kk: "QORGAN сіз туралы сақтайтынның бәрі, JSON файлы ретінде." },
+  "priv.export.d": { en: "Everything Qorgau stores about you, as a JSON file.", ru: "Всё, что Qorgau хранит о вас, в виде файла JSON.", kk: "Qorgau сіз туралы сақтайтынның бәрі, JSON файлы ретінде." },
   "priv.delete": { en: "Delete my account", ru: "Удалить аккаунт", kk: "Аккаунтты жою" },
   "priv.delete.d": { en: "Permanently deletes your account, history and learning progress. Reports you sent stay only as masked text, detached from you.", ru: "Навсегда удаляет аккаунт, историю и прогресс. Отправленные жалобы остаются только в замаскированном виде, без связи с вами.", kk: "Аккаунтты, тарихты және үлгерімді біржола жояды. Жіберген хабарларыңыз тек жасырылған түрде, сізбен байланыссыз қалады." },
   "priv.delete.confirm": { en: "Type DELETE and your password to confirm", ru: "Введите DELETE и пароль для подтверждения", kk: "Растау үшін DELETE сөзін және құпиясөзді енгізіңіз" },
@@ -296,7 +297,7 @@ const BASE = d({
   "landing.learn.body": { en: "Every warning sign links to a three-minute lesson. Eight skills, from reading web addresses to handling cloned voices, practised on invented cases.", ru: "Каждый тревожный признак ведёт к трёхминутному уроку. Восемь навыков — от чтения веб-адресов до клонированных голосов — на придуманных примерах.", kk: "Әр қауіп белгісі үш минуттық сабаққа апарады. Веб-мекенжай оқудан көшірілген дауысқа дейінгі сегіз дағды ойдан шығарылған мысалдармен жаттықтырылады." },
   "landing.radar.title": { en: "Know what’s going around", ru: "Знайте, что сейчас происходит", kk: "Қазір не болып жатқанын біліңіз" },
   "landing.radar.body": { en: "Schemes reported in Kazakhstan, each linked to its public source, with official numbers to call.", ru: "Схемы, о которых сообщают в Казахстане, со ссылками на источники и официальными номерами.", kk: "Қазақстанда хабарланған схемалар, дереккөзге сілтемемен және ресми нөмірлермен." },
-  "landing.limits": { en: "What QORGAN can’t do", ru: "Чего QORGAN не умеет", kk: "QORGAN не істей алмайды" },
+  "landing.limits": { en: "What Qorgau can’t do", ru: "Чего Qorgau не умеет", kk: "Qorgau не істей алмайды" },
   "landing.limits.body": { en: "It can’t read your WhatsApp, Telegram or SMS inbox — you share a message with it. A check can miss new tricks and can be wrong, so it tells you how sure it is.", ru: "Он не читает ваши WhatsApp, Telegram или СМС — вы сами делитесь сообщением. Проверка может пропустить новую уловку или ошибиться, поэтому показывает, насколько уверена.", kk: "Ол WhatsApp, Telegram не СМС-ты оқымайды — хабарды өзіңіз бөлісесіз. Тексеру жаңа айланы өткізіп алуы не қателесуі мүмкін, сондықтан қаншалықты сенімді екенін көрсетеді." },
 
   "common.loading": { en: "Loading…", ru: "Загрузка…", kk: "Жүктелуде…" },
@@ -308,5 +309,5 @@ const BASE = d({
   "common.skip": { en: "Skip to content", ru: "Перейти к содержимому", kk: "Мазмұнға өту" },
 });
 
-export const DICT = { ...BASE, ...DICT2 };
+export const DICT = { ...BASE, ...DICT2, ...DICT3 };
 export type DictKey = keyof typeof DICT;

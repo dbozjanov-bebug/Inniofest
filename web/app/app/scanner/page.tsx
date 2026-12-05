@@ -1,13 +1,11 @@
 "use client";
 
-import { ScannerPage, TextChecker } from "@/components/Check";
-import { useApp } from "@/lib/app-context";
+import { Scanner, ScannerPage } from "@/components/Check";
 
-export default function CheckPage() {
-  const { t } = useApp();
+export default function ScannerRoute() {
   return (
-    <ScannerPage note={t("check.lede")}>
-      <TextChecker />
+    <ScannerPage>
+      <Scanner initialMode="text" syncUrl />
     </ScannerPage>
   );
 }

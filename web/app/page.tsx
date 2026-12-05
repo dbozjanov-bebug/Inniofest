@@ -1,320 +1,222 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ErrorNote } from "@/components/ui";
+import { Scanner } from "@/components/Check";
 import { Icon, type IconName } from "@/components/Icon";
-import { TONE, VerdictIcon } from "@/components/ResultView";
-import { api, ApiError } from "@/lib/api";
-import { errText, useApp } from "@/lib/app-context";
+import { fmtDate } from "@/components/ui";
+import { useApp } from "@/lib/app-context";
 import type { DictKey } from "@/lib/dict";
-import type { AnalysisResult, L10n, Lang } from "@/lib/types";
+import { freshness, useLabel, type Threat } from "@/lib/radar";
+import type { L10n } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
-/* Invented training examples: fictional bank, fictional domain, fictional people. */
-const EXAMPLES: { key: DictKey; text: Record<Lang, string> }[] = [
-  { key: "land.demo.ex.bank", text: {
-    ru: "Здравствуйте! Служба безопасности Dala Bank. По вашей карте зафиксирована подозрительная операция на 148 000 ₸. Чтобы отменить её, срочно продиктуйте код из СМС или перейдите по ссылке dala-bank-secure.top в течение 10 минут.",
-    kk: "Сәлеметсіз бе! Dala Bank қауіпсіздік қызметі. Картаңыз бойынша 148 000 ₸ күдікті операция тіркелді. Оны тоқтату үшін 10 минут ішінде СМС кодын айтыңыз немесе dala-bank-secure.top сілтемесіне өтіңіз.",
-    en: "Hello! This is Dala Bank security. A suspicious payment of 148,000 ₸ was made with your card. To cancel it, tell us the SMS code or open dala-bank-secure.top within 10 minutes." } },
-  { key: "land.demo.ex.relative", text: {
-    ru: "Мама, это я, пишу с номера друга, мой телефон сломался. Срочно нужно 50 000 ₸, переведи на эту карту, потом всё объясню. Только папе пока не говори.",
-    kk: "Апа, бұл менмін, досымның нөмірінен жазып отырмын, телефоным сынып қалды. Шұғыл 50 000 ₸ керек, осы картаға аудар, кейін бәрін түсіндіремін. Әкеме әзірге айтпа.",
-    en: "Mum, it’s me, writing from a friend’s number, my phone broke. I urgently need 50,000 ₸, send it to this card, I’ll explain later. Don’t tell Dad yet." } },
-  { key: "land.demo.ex.ok", text: {
-    ru: "Привет! Завтра собрание в школе в 18:00, кабинет 204. Возьми, пожалуйста, дневник сына.",
-    kk: "Сәлем! Ертең мектепте 18:00-де жиналыс, 204-кабинет. Ұлыңның күнделігін ала кел.",
-    en: "Hi! There’s a school meeting tomorrow at 18:00 in room 204. Please bring our son’s diary." } },
+type Competency = { id: string; order: number; name: L10n; summary: L10n };
+
+const FEATURES: { icon: IconName; title: DictKey; body: DictKey; href: string }[] = [
+  { icon: "message", title: "home.feat.text", body: "home.feat.text.d", href: "/app/scanner" },
+  { icon: "link", title: "home.feat.link", body: "home.feat.link.d", href: "/app/scanner/link" },
+  { icon: "image", title: "home.feat.image", body: "home.feat.image.d", href: "/app/scanner/screenshot" },
 ];
 
-function ProductPreview() {
-  const { t, lang } = useApp();
-  const parts: Record<Lang, [string, boolean][]> = {
-    ru: [["Здравствуйте! ", false], ["Служба безопасности", true], [" Dala Bank. Чтобы отменить операцию, ", false], ["срочно", true], [" ", false], ["продиктуйте код из СМС", true], [" в течение ", false], ["10 минут", true], [".", false]],
-    kk: [["Сәлеметсіз бе! Dala Bank ", false], ["қауіпсіздік қызметі", true], [". Операцияны тоқтату үшін ", false], ["10 минут ішінде", true], [" ", false], ["СМС кодын айтыңыз", true], [".", false]],
-    en: [["Hello! This is Dala Bank ", false], ["security", true], [". To cancel the payment, ", false], ["tell us the SMS code", true], [" ", false], ["within 10 minutes", true], [".", false]],
-  };
-  const signs: Record<Lang, string[]> = {
-    ru: ["Просят одноразовый код", "Представляются официальным лицом", "Давят срочностью"],
-    kk: ["Бір реттік кодты сұрайды", "Ресми тұлға ретінде таныстырады", "Асықтырады"],
-    en: ["Asks for a one-time code", "Claims to be an official", "Creates urgency"],
-  };
-  let n = 0;
+/** The mark, drawn large and faint behind the hero. Decorative. */
+function HeroMark() {
   return (
-    <figure className="relative">
-      <div className="sheet overflow-hidden p-0">
-        <div className="flex items-center gap-2 border-b border-line px-5 py-3 text-sm text-ink-faint">
-          <Icon name="scan" className="h-4 w-4" />{t("nav.scanner")}
-          <span className="chip ml-auto">{t("land.demo.badge")}</span>
-        </div>
-        <div className="space-y-4 p-5">
-          <div className={`flex items-center gap-3 rounded-[var(--radius-field)] px-4 py-3 ${TONE.DANGEROUS.soft} ${TONE.DANGEROUS.text}`}>
-            <VerdictIcon v="DANGEROUS" />
-            <span className="font-display text-lg font-bold">{lang === "kk" ? "Қауіпті" : lang === "en" ? "Dangerous" : "Опасно"}</span>
-          </div>
-          <p className="rounded-[var(--radius-field)] bg-paper p-4 leading-relaxed">
-            {parts[lang].map(([s, m], i) => m
-              ? <span key={i}><span className="mark-evidence">{s}</span><sup className="mark-ref">{++n}</sup></span>
-              : <span key={i}>{s}</span>)}
-          </p>
-          <ol className="space-y-2 text-sm">
-            {signs[lang].map((s, i) => (
-              <li key={s} className="flex items-center gap-2.5">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-mark text-[0.7rem] font-bold">{i + 1}</span>{s}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-      <figcaption className="mt-3 text-sm text-ink-faint">{t("land.preview.caption")}</figcaption>
-    </figure>
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none"
+      className="pointer-events-none absolute -right-24 -top-16 hidden h-[34rem] w-[34rem] text-brand opacity-[0.06] lg:block">
+      <path d="M18.81 24.18A10.6 10.6 0 1 1 24.87 12.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M15.4 17.6l5.4 5.6L30.2 12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-function Demo() {
-  const { t, lang } = useApp();
-  const [ex, setEx] = useState(0);
-  const [text, setText] = useState<string | null>(null);
-  const [res, setRes] = useState<AnalysisResult | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const value = text ?? EXAMPLES[ex].text[lang];
-  async function run() {
-    setBusy(true); setErr(null);
-    try { setRes(await api<AnalysisResult>("/analyze/text", { body: { text: value, lang } })); }
-    catch (e) { setErr(errText(t, e instanceof ApiError ? e.code : "generic")); }
-    finally { setBusy(false); }
-  }
+function SectionHead({ id, title, sub, action }: { id: string; title: string; sub?: string; action?: React.ReactNode }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <div>
-        <div role="radiogroup" aria-label={t("land.demo.title")} className="flex flex-wrap gap-2">
-          {EXAMPLES.map((e, i) => (
-            <button key={e.key} type="button" role="radio" aria-checked={ex === i && text === null}
-              onClick={() => { setEx(i); setText(null); setRes(null); }}
-              className={`min-h-10 rounded-full px-4 text-sm font-medium ${ex === i && text === null ? "bg-white text-brand" : "bg-white/10 text-white hover:bg-white/20"}`}>
-              {t(e.key)}
-            </button>
-          ))}
-        </div>
-        <label htmlFor="demo-text" className="sr-only">{t("land.demo.title")}</label>
-        <textarea id="demo-text" rows={6} maxLength={2000} value={value} onChange={(e) => { setText(e.target.value); setRes(null); }}
-          className="field mt-4 resize-y leading-relaxed" />
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" onClick={run} disabled={busy || !value.trim()} className="btn btn-lg bg-mint text-brand hover:bg-white">
-            {busy ? t("check.checking") : t("land.demo.run")}
-          </button>
-          <Link href="/app/scanner" className="btn btn-lg text-white ring-1 ring-white/40 hover:bg-white/10">{t("land.demo.full")}</Link>
-        </div>
-        <ErrorNote text={err} />
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        <h2 id={id} className="text-[1.75rem] font-bold sm:text-[2.25rem]">{title}</h2>
+        {sub && <p className="mt-2 text-lg text-ink-soft">{sub}</p>}
       </div>
-      <div aria-live="polite">
-        {res ? (
-          <div className="sheet p-5 text-ink">
-            <div className="flex items-center justify-between gap-3">
-              <div className={`flex items-center gap-3 ${TONE[res.verdict].text}`}>
-                <VerdictIcon v={res.verdict} />
-                <p className="font-display text-xl font-bold">{res.verdict_label}</p>
-              </div>
-              <span className="chip">{t("land.demo.badge")}</span>
-            </div>
-            {res.category_label && res.verdict !== "NO_OBVIOUS_THREAT_INDICATORS" && <p className="mt-2 font-medium">{res.category_label}</p>}
-            <p className="mt-2 text-sm text-ink-soft">{res.uncertainty.text}</p>
-            <h3 className="mt-5 text-sm font-semibold">{t("land.demo.signs")}</h3>
-            {res.reasons.length ? (
-              <ol className="mt-2 space-y-2">
-                {res.reasons.slice(0, 5).map((r, i) => (
-                  <li key={r.signal} className="flex gap-2.5 text-sm">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mark text-[0.7rem] font-bold">{i + 1}</span>
-                    <span><span className="font-semibold">{r.title}</span><span className="block text-ink-soft">{r.why}</span></span>
-                  </li>
-                ))}
-              </ol>
-            ) : <p className="mt-2 text-sm text-ink-soft">{t("land.demo.none")}</p>}
-          </div>
-        ) : (
-          <div className="grid h-full min-h-48 place-items-center rounded-[var(--radius-sheet)] border border-dashed border-white/30 p-6 text-center text-mint">
-            <p className="max-w-xs text-sm">{t("land.demo.sub")}</p>
-          </div>
-        )}
-      </div>
+      {action}
     </div>
   );
 }
 
-type Comp = { id: string; name: L10n; summary: L10n };
+function LatestRadar() {
+  const { t, pick, lang } = useApp();
+  const label = useLabel();
+  const q = useApi<Threat[]>("/threats");
+  const items = [...(q.data ?? [])].sort((a, b) => (b.last_confirmed ?? "").localeCompare(a.last_confirmed ?? "")).slice(0, 3);
+  return (
+    <section aria-labelledby="radar-title" className="border-t border-line">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+        <SectionHead id="radar-title" title={t("home.radar.title")} sub={t("home.radar.sub")}
+          action={<Link href="/app/radar" className="btn btn-quiet"><Icon name="radar" className="h-4 w-4" />{t("home.radar.all")}</Link>} />
+        {q.loading ? (
+          <div className="space-y-4">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-28" />)}</div>
+        ) : q.error ? (
+          <p className="text-ink-soft">{t("err.network_error")}</p>
+        ) : items.length === 0 ? (
+          <p className="text-ink-soft">{t("home.radar.empty")}</p>
+        ) : (
+          <ol className="divide-y divide-line border-y border-line">
+            {items.map((x) => {
+              const f = freshness(x.last_confirmed);
+              return (
+                <li key={x.id}>
+                  <Link href={`/app/radar/${encodeURIComponent(x.id)}`}
+                    className="group grid gap-x-10 gap-y-2 py-6 transition-colors md:grid-cols-[11rem_minmax(0,1fr)_auto] md:items-start">
+                    <div className="text-sm">
+                      <p className="flex items-center gap-2 font-medium"><span aria-hidden="true" className={`h-2 w-2 rounded-full ${f.dot}`} />
+                        {x.last_confirmed ? fmtDate(x.last_confirmed, lang) : t("radar.fresh.none")}</p>
+                      <p className="mt-1 text-ink-soft">{label("cat", x.category)}</p>
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-semibold leading-snug group-hover:text-brand-2 sm:text-[1.4rem]">{pick(x.title)}</h3>
+                      <p className="mt-2 line-clamp-2 max-w-[68ch] text-ink-soft">{pick(x.description)}</p>
+                    </div>
+                    <span className="hidden h-10 w-10 place-items-center rounded-full ring-1 ring-line transition-colors group-hover:bg-brand group-hover:text-white group-hover:ring-brand md:grid">
+                      <Icon name="arrow" className="h-4 w-4" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    </section>
+  );
+}
 
-export default function Landing() {
+function AcademyPreview() {
   const { t, pick } = useApp();
-  const comps = useApi<Comp[]>("/academy/competencies");
-  const quick: { href: string; icon: IconName; title: DictKey; d: DictKey }[] = [
-    { href: "/app/scanner", icon: "message", title: "check.mode.text", d: "land.quick.text" },
-    { href: "/app/scanner/screenshot", icon: "image", title: "check.mode.screenshot", d: "land.quick.shot" },
-    { href: "/app/scanner/link", icon: "link", title: "check.mode.link", d: "land.quick.link" },
-    { href: "/app/scanner/qr", icon: "qr", title: "check.mode.qr", d: "land.quick.qr" },
-  ];
-  const feats: { icon: IconName; k: DictKey; d: DictKey }[] = [
-    { icon: "scan", k: "land.feat.detect", d: "land.feat.detect.d" },
-    { icon: "sparkle", k: "land.feat.explain", d: "land.feat.explain.d" },
-    { icon: "book", k: "land.feat.academy", d: "land.feat.academy.d" },
-    { icon: "trophy", k: "land.feat.challenges", d: "land.feat.challenges.d" },
-  ];
-  const game: { icon: IconName; k: DictKey; d: DictKey }[] = [
-    { icon: "flame", k: "land.game.streak", d: "land.game.streak.d" },
-    { icon: "star", k: "land.game.xp", d: "land.game.xp.d" },
-    { icon: "target", k: "land.game.missions", d: "land.game.missions.d" },
-    { icon: "trophy", k: "land.game.badges", d: "land.game.badges.d" },
-  ];
-  const wrap = "mx-auto max-w-7xl px-5 lg:px-8";
+  const q = useApi<Competency[]>("/academy/competencies");
+  const items = [...(q.data ?? [])].sort((a, b) => a.order - b.order).slice(0, 4);
+  return (
+    <section aria-labelledby="academy-title" className="bg-brand-2 text-white">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:py-24">
+        <div>
+          <h2 id="academy-title" className="text-[1.75rem] font-bold text-white sm:text-[2.25rem]">{t("home.academy.title")}</h2>
+          <p className="mt-3 max-w-md text-lg text-mint">{t("home.academy.sub")}</p>
+          <Link href="/app/academy" className="btn btn-lg mt-8 bg-white text-brand-2 hover:bg-mint">
+            <Icon name="book" className="h-5 w-5" />{t("home.academy.all")}
+          </Link>
+        </div>
+        {q.loading ? (
+          <div className="space-y-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-[var(--radius-field)] bg-white/10" />)}</div>
+        ) : items.length > 0 ? (
+          <ul className="divide-y divide-white/15 border-y border-white/15">
+            {items.map((c) => (
+              <li key={c.id}>
+                <Link href={`/app/academy?competency=${c.id}`} className="group flex items-start gap-5 py-5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-semibold text-white">{pick(c.name)}</span>
+                    <span className="mt-1 block text-mint">{pick(c.summary)}</span>
+                  </span>
+                  <Icon name="arrow" className="mt-1.5 h-5 w-5 shrink-0 text-mint transition-transform group-hover:translate-x-1" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
+export default function Home() {
+  const { t } = useApp();
   return (
     <>
-      {/* 1. Hero */}
-      <section aria-labelledby="hero" className="border-b border-line bg-felt">
-        <div className={`${wrap} grid items-center gap-12 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20`}>
-          <div>
-            <p className="chip bg-accent-soft text-brand"><Icon name="shield" className="h-4 w-4" />{t("brand.slogan")}</p>
-            <h1 id="hero" className="mt-5 text-[2.5rem] font-extrabold leading-[1.05] text-brand sm:text-5xl lg:text-[3.6rem]">{t("land.hero.title")}</h1>
-            <p className="mt-6 max-w-xl text-lg text-ink-soft">{t("land.hero.sub")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/app/scanner" className="btn btn-primary btn-lg">{t("land.cta")}<Icon name="arrow" className="h-4 w-4" /></Link>
-              <Link href="#how" className="btn btn-quiet btn-lg">{t("land.hero.how")}</Link>
-            </div>
-            <p className="mt-4 flex items-center gap-2 text-sm text-ink-faint"><Icon name="check" className="h-4 w-4 text-clear" />{t("land.hero.free")}</p>
+      {/* hero: the scanner is the page */}
+      <section aria-labelledby="hero-title" className="relative overflow-hidden">
+        <HeroMark />
+        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:pb-24 lg:pt-20">
+          <h1 id="hero-title" className="max-w-4xl text-[2.6rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[4rem] lg:text-[4.75rem]">
+            {t("land.hero.title")}
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">{t("land.hero.sub")}</p>
+          <div className="mt-10 max-w-4xl">
+            <Scanner />
           </div>
-          <ProductPreview />
+          <ul className="mt-6 flex max-w-4xl flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
+            {(["home.trust.1", "home.trust.2", "home.trust.3"] as DictKey[]).map((k) => (
+              <li key={k} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-brand" />{t(k)}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Quick entry, e-government style service tiles */}
-      <section aria-labelledby="quick" className={`${wrap} py-12`}>
-        <h2 id="quick" className="text-xl font-bold">{t("land.quick.title")}</h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {quick.map((q) => (
-            <li key={q.href}>
-              <Link href={q.href} className="tile group flex h-full items-start gap-4 p-5">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-brand"><Icon name={q.icon} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center justify-between font-display font-bold">{t(q.title)}<Icon name="chevron" className="h-4 w-4 text-ink-faint transition-transform group-hover:translate-x-0.5" /></span>
-                  <span className="mt-1 block text-sm text-ink-soft">{t(q.d)}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {/* what can be checked */}
+      <section aria-labelledby="feat-title" className="border-t border-line bg-felt">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+          <SectionHead id="feat-title" title={t("home.feat.title")} />
+          <ul className="grid gap-10 md:grid-cols-3 md:gap-8">
+            {FEATURES.map((f) => (
+              <li key={f.href} className="flex flex-col">
+                <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-brand"><Icon name={f.icon} /></span>
+                <h3 className="mt-5 text-xl font-semibold">{t(f.title)}</h3>
+                <p className="mt-2 flex-1 text-ink-soft">{t(f.body)}</p>
+                <Link href={f.href} className="mt-4 inline-flex min-h-11 items-center gap-2 self-start font-semibold text-brand underline-offset-4 hover:underline">
+                  {t("q.submit")}<Icon name="arrow" className="h-4 w-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      {/* 2. How it works */}
-      <section id="how" aria-labelledby="how-t" className="scroll-mt-20 border-y border-line bg-felt">
-        <div className={`${wrap} py-16`}>
-          <h2 id="how-t" className="text-3xl font-bold text-brand">{t("land.how.title")}</h2>
-          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+      {/* how a check works: a real sequence */}
+      <section aria-labelledby="how-title" className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+          <SectionHead id="how-title" title={t("home.how.title")} />
+          <ol className="grid gap-8 md:grid-cols-3">
             {([1, 2, 3] as const).map((i) => (
-              <li key={i} className="relative">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white">{i}</span>
-                <h3 className="mt-4 text-xl font-bold">{t(`land.how.${i}` as DictKey)}</h3>
-                <p className="mt-2 text-ink-soft">{t(`land.how.${i}d` as DictKey)}</p>
+              <li key={i} className="border-t-2 border-ink pt-5">
+                <span className="num text-sm font-semibold text-ink-soft">{i} / 3</span>
+                <h3 className="mt-2 text-xl font-semibold">{t(`home.how.${i}` as DictKey)}</h3>
+                <p className="mt-2 text-ink-soft">{t(`home.how.${i}d` as DictKey)}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* 3. Features */}
-      <section id="features" aria-labelledby="feat-t" className={`${wrap} scroll-mt-20 py-16`}>
-        <h2 id="feat-t" className="max-w-2xl text-3xl font-bold text-brand">{t("land.feat.title")}</h2>
-        <ul className="mt-10 grid gap-4 md:grid-cols-2">
-          {feats.map((f) => (
-            <li key={f.k} className="sheet flex gap-5 p-6">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[var(--radius-field)] bg-brand text-mint"><Icon name={f.icon} className="h-6 w-6" /></span>
-              <div>
-                <h3 className="text-lg font-bold">{t(f.k)}</h3>
-                <p className="mt-1.5 text-ink-soft">{t(f.d)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <LatestRadar />
+      <AcademyPreview />
 
-      {/* 4. Interactive demo — the one dark, bold section */}
-      <section aria-labelledby="demo-t" className="bg-brand text-white">
-        <div className={`${wrap} py-16`}>
-          <h2 id="demo-t" className="text-3xl font-bold">{t("land.demo.title")}</h2>
-          <p className="mt-3 max-w-2xl text-mint">{t("land.demo.sub")}</p>
-          <div className="mt-8"><Demo /></div>
-        </div>
-      </section>
-
-      {/* 5. Education */}
-      <section aria-labelledby="edu-t" className={`${wrap} grid gap-10 py-16 lg:grid-cols-2 lg:items-center`}>
-        <div>
-          <h2 id="edu-t" className="text-3xl font-bold text-brand">{t("land.edu.title")}</h2>
-          <p className="mt-4 text-lg text-ink-soft">{t("land.edu.sub")}</p>
-          <Link href="/app/academy/diagnostic" className="btn btn-primary btn-lg mt-8">{t("land.edu.cta")}</Link>
-        </div>
-        <div className="sheet p-6">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold">{t("land.edu.profile")}</h3>
-            <span className="chip">{t("land.edu.empty")}</span>
+      {/* privacy */}
+      <section aria-labelledby="priv-title" className="border-b border-line bg-felt">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:py-24">
+          <div>
+            <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-field)] bg-accent-soft text-brand"><Icon name="lock" /></span>
+            <h2 id="priv-title" className="mt-5 text-[1.75rem] font-bold sm:text-[2.25rem]">{t("land.priv.title")}</h2>
+            <Link href="/privacy-notice" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline-offset-4 hover:underline">
+              {t("land.priv.more")}<Icon name="arrow" className="h-4 w-4" />
+            </Link>
           </div>
-          <ul className="mt-5 space-y-3.5">
-            {(comps.data || []).map((c) => (
-              <li key={c.id}>
-                <p className="text-sm font-medium">{pick(c.name)}</p>
-                <div className="mt-1.5 h-2 rounded-full bg-paper ring-1 ring-inset ring-line" />
-              </li>
-            ))}
-            {comps.loading && Array.from({ length: 8 }).map((_, i) => <li key={i} className="skeleton h-8" />)}
-          </ul>
-        </div>
-      </section>
-
-      {/* 6. Gamification */}
-      <section aria-labelledby="game-t" className="border-y border-line bg-felt">
-        <div className={`${wrap} py-16`}>
-          <h2 id="game-t" className="text-3xl font-bold text-brand">{t("land.game.title")}</h2>
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {game.map((g) => (
-              <li key={g.k}>
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-brand"><Icon name={g.icon} /></span>
-                <h3 className="mt-4 font-bold">{t(g.k)}</h3>
-                <p className="mt-1.5 text-sm text-ink-soft">{t(g.d)}</p>
+          <ul className="space-y-5">
+            {([1, 2, 3, 4] as const).map((i) => (
+              <li key={i} className="flex gap-4 text-lg">
+                <Icon name="check" className="mt-1 h-5 w-5 shrink-0 text-brand" />{t(`land.priv.${i}` as DictKey)}
               </li>
             ))}
           </ul>
-          <Link href="/app/challenges" className="btn btn-quiet mt-10">{t("nav.challenges")}</Link>
         </div>
       </section>
 
-      {/* 7. Privacy */}
-      <section aria-labelledby="priv-t" className={`${wrap} grid gap-10 py-16 lg:grid-cols-[1fr_1.3fr]`}>
-        <div>
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-brand text-mint"><Icon name="lock" className="h-6 w-6" /></span>
-          <h2 id="priv-t" className="mt-5 text-3xl font-bold text-brand">{t("land.priv.title")}</h2>
-          <Link href="/privacy-notice" className="mt-5 inline-block font-semibold text-sky underline underline-offset-4">{t("land.priv.more")}</Link>
-        </div>
-        <ul className="space-y-4">
-          {(["land.priv.1", "land.priv.2", "land.priv.3", "land.priv.4"] as DictKey[]).map((k) => (
-            <li key={k} className="flex gap-3">
-              <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-clear" />
-              <p>{t(k)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 8. FAQ */}
-      <section id="faq" aria-labelledby="faq-t" className="scroll-mt-20 border-t border-line bg-felt">
-        <div className="mx-auto max-w-3xl px-5 py-16">
-          <h2 id="faq-t" className="text-3xl font-bold text-brand">{t("land.faq.title")}</h2>
+      {/* questions */}
+      <section aria-labelledby="faq-title">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-24">
+          <h2 id="faq-title" className="text-[1.75rem] font-bold sm:text-[2.25rem]">{t("land.faq.title")}</h2>
           <div className="mt-8 divide-y divide-line border-y border-line">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <details key={i} className="group py-1">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+            {([1, 2, 3, 4, 5, 6] as const).map((i) => (
+              <details key={i} className="xp group">
+                <summary className="flex min-h-16 items-center justify-between gap-4 py-4 text-lg font-semibold">
                   {t(`land.faq.q${i}` as DictKey)}
-                  <Icon name="chevron" className="h-5 w-5 shrink-0 text-ink-faint transition-transform group-open:rotate-90" />
+                  <Icon name="chevron" className="chev h-5 w-5 shrink-0 text-ink-soft" />
                 </summary>
-                <p className="pb-5 text-ink-soft">{t(`land.faq.a${i}` as DictKey)}</p>
+                <p className="xp-body pb-5 text-ink-soft prose-measure">{t(`land.faq.a${i}` as DictKey)}</p>
               </details>
             ))}
           </div>

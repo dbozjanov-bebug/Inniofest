@@ -10,46 +10,38 @@ import type { Lang } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { DemoBanner } from "./DemoBanner";
 import { Icon, type IconName } from "./Icon";
-import { Logo } from "./Logo";
-import { PublicShell } from "./PublicShell";
+import { Wordmark } from "./Logo";
 
 const STAFF = new Set(["moderator", "content_editor", "analyst", "admin"]);
-const PUBLIC = ["/", "/login", "/register", "/forgot-password", "/onboarding", "/privacy-notice"];
+/** Auth pages get a quiet shell: no section navigation competing with the form. */
+const QUIET = ["/login", "/register", "/forgot-password", "/onboarding"];
 
-type Item = { href: string; key: DictKey; icon: IconName; auth?: boolean };
-const MAIN: Item[] = [
-  { href: "/app", key: "nav.overview", icon: "home" },
-  { href: "/app/scanner", key: "nav.scanner", icon: "scan" },
-  { href: "/app/academy", key: "nav.academy", icon: "book" },
-  { href: "/app/challenges", key: "nav.challenges", icon: "trophy" },
-  { href: "/app/radar", key: "nav.radar", icon: "radar" },
-];
-const PERSONAL: Item[] = [
-  { href: "/app/history", key: "nav.history", icon: "history", auth: true },
-  { href: "/app/profile", key: "nav.profile", icon: "user", auth: true },
-  { href: "/app/family", key: "nav.family", icon: "family", auth: true },
+type Item = { href: string; key: DictKey; icon: IconName; match: string[] };
+const SECTIONS: Item[] = [
+  { href: "/app/scanner", key: "nav.scanner", icon: "scan", match: ["/app/scanner", "/share"] },
+  { href: "/app/academy", key: "nav.academy", icon: "book", match: ["/app/academy", "/app/simulator", "/app/challenges"] },
+  { href: "/app/radar", key: "nav.radar", icon: "radar", match: ["/app/radar"] },
 ];
 const MOBILE: Item[] = [
-  { href: "/app", key: "nav.home", icon: "home" },
-  { href: "/app/scanner", key: "nav.scanner", icon: "scan" },
-  { href: "/app/academy", key: "nav.academy", icon: "book" },
-  { href: "/app/challenges", key: "nav.challenges", icon: "trophy" },
-  { href: "/app/profile", key: "nav.profile", icon: "user" },
+  { href: "/", key: "nav.home", icon: "home", match: [] },
+  ...SECTIONS,
 ];
 
-export function isActive(path: string, href: string) {
-  return href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/");
+export function isActive(path: string, item: { href: string; match: string[] }) {
+  if (item.href === "/") return path === "/";
+  return item.match.some((m) => path === m || path.startsWith(m + "/"));
 }
 
-export function LangSwitch({ dark = false }: { dark?: boolean }) {
+export function LangSwitch({ dark = false, compact = false }: { dark?: boolean; compact?: boolean }) {
   const { lang, setLang, t } = useApp();
   const opts: { v: Lang; l: string }[] = [{ v: "kk", l: "Қаз" }, { v: "ru", l: "Рус" }, { v: "en", l: "Eng" }];
   return (
-    <div role="group" aria-label={`${t("nav.language")} / Тіл / Language`} className="inline-flex gap-0.5 rounded-[var(--radius-field)] p-0.5">
+    <div role="group" aria-label={`${t("nav.language")} / Тіл / Language`}
+      className={`inline-flex rounded-full p-0.5 ${dark ? "bg-white/10" : "bg-paper ring-1 ring-line"}`}>
       {opts.map((o) => (
         <button key={o.v} type="button" aria-pressed={lang === o.v} onClick={() => setLang(o.v)} lang={o.v}
-          className={`min-h-9 min-w-11 rounded-[8px] px-2 text-sm font-medium ${lang === o.v
-            ? (dark ? "bg-white text-brand" : "bg-brand text-white")
+          className={`min-h-9 rounded-full font-medium transition-colors ${compact ? "min-w-10 px-2 text-[0.8rem]" : "min-w-11 px-2.5 text-sm"} ${lang === o.v
+            ? (dark ? "bg-white text-brand-2" : "bg-felt text-ink shadow-[0_1px_2px_rgb(25_40_32/.12)]")
             : (dark ? "text-mint hover:text-white" : "text-ink-soft hover:text-ink")}`}>
           {o.l}
         </button>
@@ -61,20 +53,26 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
 type Notif = { id: string; kind: string; title: string; body: string; link: string | null; read: boolean; created_at: string };
 const LEGACY: Record<string, string> = { "/academy/review": "/app/academy/review", "/achievements": "/app/challenges", "/family": "/app/family" };
 
+/** Closes a popover on outside click or Escape. */
+function useDismiss(open: boolean, close: () => void) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) close();
+    };
+    document.addEventListener("mousedown", h);
+    document.addEventListener("keydown", h);
+    return () => { document.removeEventListener("mousedown", h); document.removeEventListener("keydown", h); };
+  }, [open, close]);
+  return box;
+}
+
 function Notifications() {
   const { t } = useApp();
   const { data, reload } = useApi<Notif[]>("/notifications");
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
-  }, [open]);
+  const box = useDismiss(open, () => setOpen(false));
   const unread = (data || []).filter((n) => !n.read).length;
   const text = (n: Notif) => {
     const k = `notif.${n.body.split(":")[0]}` as DictKey;
@@ -88,15 +86,15 @@ function Notifications() {
     <div ref={box} className="relative">
       <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}
         aria-label={`${t("notif.title")}${unread ? `, ${unread} ${t("notif.unread")}` : ""}`}
-        className="btn btn-ghost btn-icon relative">
+        className="btn btn-ghost btn-icon relative rounded-full">
         <Icon name="bell" />
-        {unread > 0 && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-danger-fill ring-2 ring-felt" />}
+        {unread > 0 && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger-fill ring-2 ring-felt" />}
       </button>
       {open && (
-        <div className="sheet absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] p-2">
+        <div className="sheet reveal absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] p-2 shadow-[var(--shadow-lift)]">
           <div className="flex items-center justify-between px-2 py-1.5">
             <p className="font-semibold">{t("notif.title")}</p>
-            {unread > 0 && <button type="button" onClick={markRead} className="text-sm font-medium text-sky hover:underline">{t("notif.read")}</button>}
+            {unread > 0 && <button type="button" onClick={markRead} className="text-sm font-medium text-brand hover:underline">{t("notif.read")}</button>}
           </div>
           {!data?.length ? <p className="px-2 py-4 text-sm text-ink-soft">{t("notif.empty")}</p> : (
             <ul className="max-h-80 overflow-y-auto">
@@ -105,7 +103,7 @@ function Notifications() {
                   <Link href={n.link ? (LEGACY[n.link] ?? n.link) : "/app"} onClick={() => setOpen(false)}
                     className="flex gap-3 rounded-[8px] px-2 py-2.5 hover:bg-paper">
                     <span aria-hidden="true" className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.read ? "bg-line" : "bg-accent"}`} />
-                    <span className="text-sm">{text(n)}<span className="mt-0.5 block text-xs text-ink-faint">{new Date(n.created_at + "Z").toLocaleString()}</span></span>
+                    <span className="text-sm">{text(n)}<span className="mt-0.5 block text-xs text-ink-soft">{new Date(n.created_at + "Z").toLocaleString()}</span></span>
                   </Link>
                 </li>
               ))}
@@ -117,16 +115,65 @@ function Notifications() {
   );
 }
 
-function NavLink({ item, onClick }: { item: Item; onClick?: () => void }) {
-  const { t } = useApp();
+/** Personal pages and sign-out. Everything that used to live in the sidebar stays reachable here. */
+function accountLinks(role: string | undefined): { href: string; key: DictKey; icon: IconName }[] {
+  const l: { href: string; key: DictKey; icon: IconName }[] = [
+    { href: "/app", key: "nav.overview", icon: "home" },
+    { href: "/app/history", key: "nav.history", icon: "history" },
+    { href: "/app/challenges", key: "nav.challenges", icon: "trophy" },
+    { href: "/app/profile", key: "nav.profile", icon: "user" },
+    { href: "/app/family", key: "nav.family", icon: "family" },
+    { href: "/app/settings", key: "nav.settings", icon: "settings" },
+  ];
+  if (role && STAFF.has(role)) l.push({ href: "/admin", key: "nav.admin", icon: "shield" });
+  return l;
+}
+
+function Account() {
+  const { t, user, setUser } = useApp();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const box = useDismiss(open, () => setOpen(false));
   const path = usePathname();
-  const active = isActive(path, item.href);
+  useEffect(() => setOpen(false), [path]);
+  if (!user) {
+    return <Link href="/login" className="btn btn-quiet hidden rounded-full sm:inline-flex">{t("nav.signin")}</Link>;
+  }
+  async function signOut() {
+    await api("/auth/logout", { method: "POST" }).catch(() => null);
+    setUser(null);
+    router.push("/");
+  }
   return (
-    <Link href={item.href} onClick={onClick} aria-current={active ? "page" : undefined}
-      className={`flex min-h-11 items-center gap-3 rounded-[var(--radius-field)] px-3 text-[0.95rem] font-medium transition-colors ${active ? "bg-brand text-white" : "text-ink-soft hover:bg-paper hover:text-ink"}`}>
-      <Icon name={item.icon} className={`h-5 w-5 ${active ? "text-mint" : ""}`} />
-      {t(item.key)}
-    </Link>
+    <div ref={box} className="relative hidden sm:block">
+      <button type="button" aria-expanded={open} aria-haspopup="true" aria-controls="acct-menu" onClick={() => setOpen(!open)}
+        className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3 ring-1 ring-line hover:ring-line-strong">
+        <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-bold text-brand">
+          {user.display_name.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="max-w-32 truncate text-sm font-medium">{user.display_name}</span>
+        <Icon name="chevron" className={`h-4 w-4 text-ink-soft transition-transform ${open ? "-rotate-90" : "rotate-90"}`} />
+      </button>
+      {open && (
+        <div id="acct-menu" className="sheet reveal absolute right-0 top-13 z-50 w-64 p-1.5 shadow-[var(--shadow-lift)]">
+          <p className="truncate px-3 pb-2 pt-1.5 text-xs text-ink-soft">{user.email}</p>
+          <ul>
+            {accountLinks(user.role).map((i) => (
+              <li key={i.href}>
+                <Link href={i.href} className="flex min-h-10 items-center gap-3 rounded-[8px] px-3 text-sm font-medium hover:bg-paper">
+                  <Icon name={i.icon} className="h-4 w-4 text-ink-soft" />{t(i.key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-1 border-t border-line pt-1">
+            <button type="button" onClick={signOut} className="flex min-h-10 w-full items-center gap-3 rounded-[8px] px-3 text-sm font-medium hover:bg-paper">
+              <Icon name="logout" className="h-4 w-4 text-ink-soft" />{t("nav.signout")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -144,130 +191,151 @@ function OfflineBanner() {
   return <p role="status" className="bg-caution-soft px-5 py-2.5 text-center text-sm font-medium text-caution">{t("common.offline")}</p>;
 }
 
-function AppShell({ children }: { children: React.ReactNode }) {
+/** Mobile sheet: language, account pages, sign in/out. Opened from the top bar. */
+function MobileMenu({ onClose }: { onClose: () => void }) {
   const { t, user, setUser } = useApp();
   const router = useRouter();
-  const path = usePathname();
-  const [menu, setMenu] = useState(false);
-  useEffect(() => setMenu(false), [path]);
-
   async function signOut() {
     await api("/auth/logout", { method: "POST" }).catch(() => null);
     setUser(null);
+    onClose();
     router.push("/");
   }
-
-  const groups = (close?: () => void) => (
-    <>
-      <p className="px-3 pb-1.5 text-xs font-semibold text-ink-faint">{t("nav.group.main")}</p>
-      <nav aria-label={t("nav.group.main")} className="flex flex-col gap-0.5">
-        {MAIN.map((i) => <NavLink key={i.href} item={i} onClick={close} />)}
-      </nav>
-      {user && (
-        <>
-          <p className="mt-6 px-3 pb-1.5 text-xs font-semibold text-ink-faint">{t("nav.group.personal")}</p>
-          <nav aria-label={t("nav.group.personal")} className="flex flex-col gap-0.5">
-            {PERSONAL.map((i) => <NavLink key={i.href} item={i} onClick={close} />)}
-            {STAFF.has(user.role) && <NavLink item={{ href: "/admin", key: "nav.admin", icon: "shield" }} onClick={close} />}
-          </nav>
-        </>
-      )}
-    </>
-  );
-
-  const account = (
-    <div className="space-y-1">
-      {user && <NavLink item={{ href: "/app/settings", key: "nav.settings", icon: "settings" }} />}
-      <Link href="/#faq" className="flex min-h-11 items-center gap-3 rounded-[var(--radius-field)] px-3 text-[0.95rem] font-medium text-ink-soft hover:bg-paper hover:text-ink">
-        <Icon name="help" />{t("nav.help")}
-      </Link>
-      <div className="px-1 py-2"><LangSwitch /></div>
-      {user ? (
-        <div className="flex items-center gap-3 rounded-[var(--radius-field)] border border-line p-2.5">
-          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft font-display font-bold text-brand">
-            {user.display_name.slice(0, 1).toUpperCase()}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{user.display_name}</span>
-            <span className="block truncate text-xs text-ink-faint">{user.email}</span>
-          </span>
-          <button type="button" onClick={signOut} aria-label={t("nav.signout")} title={t("nav.signout")} className="btn btn-ghost btn-icon shrink-0">
-            <Icon name="logout" />
-          </button>
-        </div>
-      ) : (
-        <div className="grid gap-2">
-          <Link href="/login" className="btn btn-primary w-full">{t("nav.signin")}</Link>
-          <Link href="/register" className="btn btn-quiet w-full">{t("nav.register")}</Link>
-        </div>
-      )}
-    </div>
-  );
-
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onClose]);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-      <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50">{t("common.skip")}</a>
-
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-felt px-3 py-5 lg:flex">
-        <Link href="/" className="mb-7 flex items-center gap-2.5 px-3 text-brand" aria-label="QORGAN">
-          <Logo className="h-6 w-9" />
-          <span className="font-display text-lg font-extrabold tracking-[0.06em]">QORGAN</span>
-        </Link>
-        <div className="flex-1 overflow-y-auto">{groups()}</div>
-        <div className="mt-4 border-t border-line pt-3">{account}</div>
-      </aside>
-
-      <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur lg:px-10">
-          <Link href="/" className="flex items-center gap-2 text-brand lg:hidden" aria-label="QORGAN">
-            <Logo className="h-5 w-8" />
-            <span className="font-display font-extrabold tracking-[0.06em]">QORGAN</span>
-          </Link>
-          <p className="hidden text-sm text-ink-faint lg:block">{t("brand.slogan")}</p>
-          <div className="flex items-center gap-1">
-            {user && <Notifications />}
-            {!user && <Link href="/login" className="btn btn-quiet hidden sm:inline-flex lg:hidden">{t("nav.signin")}</Link>}
-            <button type="button" onClick={() => setMenu(true)} aria-expanded={menu} aria-controls="app-menu" aria-label={t("nav.menu")}
-              className="btn btn-ghost btn-icon lg:hidden"><Icon name="menu" /></button>
-          </div>
-        </header>
-        <DemoBanner />
-        <OfflineBanner />
-        <main id="main" className="pb-28 lg:pb-0">{children}</main>
-      </div>
-
-      <nav aria-label={t("nav.group.main")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-felt pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {MOBILE.map((i) => {
-          const href = i.href === "/app/profile" && !user ? "/login" : i.href;
-          const active = isActive(path, i.href);
-          return (
-            <Link key={i.href} href={href} aria-current={active ? "page" : undefined}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-[0.72rem] leading-tight ${active ? "font-semibold text-brand" : "text-ink-soft"}`}>
-              <span className={`grid h-7 w-12 place-items-center rounded-full ${active ? "bg-accent-soft" : ""}`}><Icon name={i.icon} /></span>
-              {t(i.key)}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {menu && (
-        <div id="app-menu" role="dialog" aria-modal="true" aria-label={t("nav.menu")} className="fixed inset-0 z-40 lg:hidden">
-          <button type="button" aria-label={t("common.cancel")} className="absolute inset-0 bg-ink/40" onClick={() => setMenu(false)} />
-          <div className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-felt p-4">
-            <div className="mb-4 flex justify-end">
-              <button type="button" onClick={() => setMenu(false)} aria-label={t("common.cancel")} className="btn btn-ghost btn-icon"><Icon name="close" /></button>
-            </div>
-            <div className="flex-1">{groups(() => setMenu(false))}</div>
-            <div className="mt-6 border-t border-line pt-3">{account}</div>
-          </div>
+    <div id="app-menu" role="dialog" aria-modal="true" aria-label={t("nav.menu")} className="fixed inset-0 z-50 md:hidden">
+      <button type="button" aria-label={t("common.cancel")} className="absolute inset-0 bg-ink/30" onClick={onClose} />
+      <div className="reveal absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[1.25rem] bg-felt px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-3 px-1">
+          <LangSwitch />
+          <button type="button" onClick={onClose} aria-label={t("common.cancel")} className="btn btn-ghost btn-icon rounded-full"><Icon name="close" /></button>
         </div>
-      )}
+        {user ? (
+          <>
+            <p className="mt-4 px-2 text-sm font-semibold">{user.display_name}<span className="block truncate text-xs font-normal text-ink-soft">{user.email}</span></p>
+            <ul className="mt-2">
+              {accountLinks(user.role).map((i) => (
+                <li key={i.href}>
+                  <Link href={i.href} onClick={onClose} className="flex min-h-12 items-center gap-3 rounded-[10px] px-2 font-medium hover:bg-paper">
+                    <Icon name={i.icon} className="h-5 w-5 text-ink-soft" />{t(i.key)}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <button type="button" onClick={signOut} className="flex min-h-12 w-full items-center gap-3 rounded-[10px] px-2 font-medium hover:bg-paper">
+                  <Icon name="logout" className="h-5 w-5 text-ink-soft" />{t("nav.signout")}
+                </button>
+              </li>
+            </ul>
+          </>
+        ) : (
+          <div className="mt-5 grid gap-2">
+            <Link href="/login" onClick={onClose} className="btn btn-primary btn-lg w-full">{t("nav.signin")}</Link>
+            <Link href="/register" onClick={onClose} className="btn btn-quiet btn-lg w-full">{t("nav.register")}</Link>
+          </div>
+        )}
+        <ul className="mt-4 border-t border-line pt-2 text-sm">
+          <li><Link href="/app/simulator" onClick={onClose} className="flex min-h-11 items-center px-2 text-ink-soft">{t("nav.simulator")}</Link></li>
+          <li><Link href="/#faq" onClick={onClose} className="flex min-h-11 items-center px-2 text-ink-soft">{t("nav.help")}</Link></li>
+          <li><Link href="/privacy-notice" onClick={onClose} className="flex min-h-11 items-center px-2 text-ink-soft">{t("land.footer.privacy")}</Link></li>
+        </ul>
+      </div>
     </div>
   );
 }
 
+function Footer() {
+  const { t } = useApp();
+  return (
+    <footer className="border-t border-line bg-felt">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
+        <div>
+          <Wordmark />
+          <p className="mt-3 text-lg font-semibold tracking-[-0.01em]">{t("brand.slogan")}</p>
+          <p className="mt-2 max-w-sm text-sm text-ink-soft">{t("land.footer.about")}</p>
+        </div>
+        <nav aria-label={t("land.footer.product")}>
+          <p className="text-sm font-semibold">{t("land.footer.product")}</p>
+          <ul className="mt-3 space-y-2 text-sm text-ink-soft">
+            <li><Link className="hover:text-ink" href="/app/scanner">{t("nav.scanner")}</Link></li>
+            <li><Link className="hover:text-ink" href="/app/academy">{t("nav.academy")}</Link></li>
+            <li><Link className="hover:text-ink" href="/app/simulator">{t("nav.simulator")}</Link></li>
+            <li><Link className="hover:text-ink" href="/app/radar">{t("nav.radar")}</Link></li>
+          </ul>
+        </nav>
+        <nav aria-label={t("land.footer.info")}>
+          <p className="text-sm font-semibold">{t("land.footer.info")}</p>
+          <ul className="mt-3 space-y-2 text-sm text-ink-soft">
+            <li><Link className="hover:text-ink" href="/privacy-notice">{t("land.footer.privacy")}</Link></li>
+            <li><Link className="hover:text-ink" href="/#faq">{t("land.nav.faq")}</Link></li>
+          </ul>
+        </nav>
+      </div>
+      <p className="mx-auto max-w-6xl border-t border-line px-5 py-5 text-xs text-ink-soft lg:px-8">{t("land.footer.note")}</p>
+    </footer>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
+  const { t, user } = useApp();
   const path = usePathname();
-  if (PUBLIC.includes(path)) return <PublicShell>{children}</PublicShell>;
-  return <AppShell>{children}</AppShell>;
+  const [menu, setMenu] = useState(false);
+  useEffect(() => setMenu(false), [path]);
+  const quiet = QUIET.includes(path);
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60]">{t("common.skip")}</a>
+      <DemoBanner />
+      <header className="sticky top-0 z-40 border-b border-line bg-felt/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 lg:px-8">
+          <Link href="/" className="shrink-0 rounded-[8px]"><Wordmark /></Link>
+          {!quiet && (
+            <nav aria-label={t("nav.group.main")} className="ml-6 hidden items-center gap-1 md:flex">
+              {SECTIONS.map((s) => {
+                const on = isActive(path, s);
+                return (
+                  <Link key={s.href} href={s.href} aria-current={on ? "page" : undefined}
+                    className={`relative flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-medium transition-colors ${on ? "bg-accent-soft text-brand-2" : "text-ink-soft hover:text-ink"}`}>
+                    {t(s.key)}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <div className="hidden md:block"><LangSwitch /></div>
+            {user && !quiet && <Notifications />}
+            <Account />
+            <button type="button" onClick={() => setMenu(true)} aria-expanded={menu} aria-controls="app-menu" aria-label={t("nav.menu")}
+              className="btn btn-ghost btn-icon rounded-full md:hidden"><Icon name="menu" /></button>
+          </div>
+        </div>
+      </header>
+      <OfflineBanner />
+      <main id="main" className="flex-1 pb-24 md:pb-0">{children}</main>
+      <Footer />
+
+      {!quiet && (
+        <nav aria-label={t("nav.group.main")} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-felt/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+          {MOBILE.map((i) => {
+            const on = isActive(path, i);
+            return (
+              <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-[0.72rem] leading-tight ${on ? "font-semibold text-brand-2" : "text-ink-soft"}`}>
+                <span className={`grid h-7 w-14 place-items-center rounded-full transition-colors ${on ? "bg-accent-soft" : ""}`}><Icon name={i.icon} /></span>
+                {t(i.key)}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+      {menu && <MobileMenu onClose={() => setMenu(false)} />}
+    </div>
+  );
 }

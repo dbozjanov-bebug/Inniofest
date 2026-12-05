@@ -8,11 +8,11 @@ export function Page({ title, lede, children, wide = false, actions }: {
   title: string; lede?: string; children: React.ReactNode; wide?: boolean; actions?: React.ReactNode;
 }) {
   return (
-    <div className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-3xl"} px-5 py-7 lg:px-10 lg:py-10`}>
+    <div className={`enter mx-auto w-full ${wide ? "max-w-6xl" : "max-w-3xl"} px-4 py-8 sm:px-6 lg:py-12`}>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="prose-measure">
-          <h1 className="text-[1.75rem] font-bold text-brand lg:text-3xl">{title}</h1>
-          {lede && <p className="mt-3 text-ink-soft">{lede}</p>}
+          <h1 className="text-[2rem] font-bold leading-[1.1] sm:text-[2.5rem]">{title}</h1>
+          {lede && <p className="mt-3 text-lg text-ink-soft">{lede}</p>}
         </div>
         {actions}
       </header>

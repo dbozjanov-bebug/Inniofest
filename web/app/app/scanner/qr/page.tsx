@@ -62,7 +62,7 @@ export default function QrPage() {
 
   return (
     <ScannerPage note={t("check.qr.note")}>
-      <div className="sheet space-y-6 p-5 lg:p-7">
+      <div className="space-y-6 rounded-[1.125rem] border border-line bg-felt p-5 shadow-[var(--shadow-lift)] sm:p-7">
         {supported ? (
           <div className="space-y-3">
             <button type="button" className="btn btn-primary" onClick={scanning ? stop : start}>
@@ -80,7 +80,7 @@ export default function QrPage() {
           run(() => api("/analyze/qr", { form: f }));
         }}>
           <FileField id="qrfile" label={t("check.qr.upload")} file={file} setFile={(f) => { setFile(f); setResult(null); }} />
-          <button type="submit" className="btn btn-quiet" disabled={!file || busy}>{busy ? t("scan2.busy") : t("check.submit")}</button>
+          <button type="submit" className="btn btn-primary btn-lg" disabled={!file || busy}>{busy ? t("scan2.busy") : t("check.submit")}</button>
           <ErrorNote text={err} />
         </form>
       </div>
