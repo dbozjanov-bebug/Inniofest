@@ -1,6 +1,7 @@
 package kz.qorgan.android
 
 import android.app.Activity
+import android.app.role.RoleManager
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -17,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import kz.qorgan.core.Analysis
+import kz.qorgan.core.CallCompanion
 import kz.qorgan.core.CheckOutcome
 import kz.qorgan.core.Copy
 import kz.qorgan.core.Lang
@@ -127,6 +129,49 @@ class ShareActivity : Activity() {
         body.addView(input)
         body.addView(button(getString(R.string.check)) { run(ShareParser.fromText(input.text?.toString())) })
         body.addView(small(getString(R.string.privacy_line)))
+        companionSection()
+    }
+
+    // ------------------------------------------------------------------ call companion
+    private fun companionSection() {
+        val t = CallCompanion.Text
+        body.addView(heading(t.title.pick(lang)))
+        body.addView(button(t.open.pick(lang)) { startActivity(Intent(this, CompanionActivity::class.java)) })
+        if (Build.VERSION.SDK_INT < 29) return body.addView(small(t.unsupported.pick(lang)))
+        val roles = getSystemService(RoleManager::class.java)
+        if (roles == null || !roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) return body.addView(small(t.unsupported.pick(lang)))
+        if (roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) && CallGuardService.canNotify(this)) {
+            body.addView(small(t.enabled.pick(lang)))
+            return
+        }
+        body.addView(small(t.enableWhy.pick(lang)))
+        body.addView(button(t.enable.pick(lang)) { enableCompanion(roles) })
+    }
+
+    private fun enableCompanion(roles: RoleManager) {
+        // Notifications first (Android 13+), then the screening role; each is a system dialog the user answers.
+        if (!CallGuardService.canNotify(this) && Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
+            return
+        }
+        if (!roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+            @Suppress("DEPRECATION")
+            startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), REQ_ROLE)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_NOTIFY && CallGuardService.canNotify(this) && Build.VERSION.SDK_INT >= 29) {
+            getSystemService(RoleManager::class.java)?.let { enableCompanion(it) }
+        } else showPasteBox()
+    }
+
+    @Deprecated("Activity result API is not used in this dependency-free activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_ROLE) showPasteBox()
     }
 
     private fun showBusy() {
@@ -213,6 +258,7 @@ class ShareActivity : Activity() {
     }
 
     private companion object {
+        const val REQ_NOTIFY = 41; const val REQ_ROLE = 42
         val INK = Color.parseColor("#14313A"); val INK_SOFT = Color.parseColor("#3D5862"); val PAPER = Color.parseColor("#EDF1EF")
         val DANGER = Color.parseColor("#A52A21"); val CAUTION = Color.parseColor("#8A5D0C")
         val CLEAR = Color.parseColor("#2F6B5E"); val UNKNOWN = Color.parseColor("#5A6670")

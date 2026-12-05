@@ -9,7 +9,9 @@ val stubDir = layout.buildDirectory.dir("generated/stubs")
 
 val genStubs by tasks.registering {
     val strings = rootProject.file("app/src/main/res/values/strings.xml")
+    val drawables = rootProject.file("app/src/main/res/drawable")
     inputs.file(strings)
+    inputs.dir(drawables)
     outputs.dir(stubDir)
     doLast {
         val names = Regex("<string name=\"([a-z_]+)\"").findAll(strings.readText()).map { it.groupValues[1] }.toList()
@@ -18,9 +20,15 @@ val genStubs by tasks.registering {
         out.writeText(buildString {
             appendLine("package kz.qorgan.android")
             appendLine("object BuildConfig { const val API_BASE_URL = \"http://10.0.2.2:8000\" }")
-            appendLine("object R { object string {")
+            appendLine("object R {")
+            appendLine("object string {")
             names.forEachIndexed { i, n -> appendLine("  const val $n = ${0x7f0e0000 + i}") }
-            appendLine("} }")
+            appendLine("}")
+            appendLine("object drawable {")
+            drawables.listFiles().orEmpty().map { it.nameWithoutExtension }.sorted()
+                .forEachIndexed { i, n -> appendLine("  const val $n = ${0x7f080000 + i}") }
+            appendLine("}")
+            appendLine("}")
         })
     }
 }

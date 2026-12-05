@@ -1,5 +1,5 @@
 // Builds artifact/data/ui.json: the strings app.js uses, taken from the web app's
-// dictionary (web/lib/dict.ts + dict2.ts) plus artifact-only strings (artifact/ui_extra.json).
+// dictionary (web/lib/dict.ts + dict2.ts + dict3.ts) plus artifact-only strings (artifact/ui_extra.json).
 // Run from the repo root: node artifact/tools/build_ui.mjs
 // Fails if app.js refers to a key that exists in neither source.
 import { mkdtempSync, readFileSync, writeFileSync, copyFileSync, rmSync } from "node:fs";
@@ -15,10 +15,10 @@ const web = join(art, "..", "web", "lib");
 const tmp = mkdtempSync(join(tmpdir(), "qorgan-dict-"));
 let DICT;
 try {
-  for (const f of ["dict.ts", "dict2.ts", "types.ts"]) copyFileSync(join(web, f), join(tmp, f));
-  for (const f of ["dict.ts", "dict2.ts"]) {
+  for (const f of ["dict.ts", "dict2.ts", "dict3.ts", "types.ts"]) copyFileSync(join(web, f), join(tmp, f));
+  for (const f of ["dict.ts", "dict2.ts", "dict3.ts"]) {
     const p = join(tmp, f);
-    writeFileSync(p, readFileSync(p, "utf8").replace(/from "\.\/(dict2|types)"/g, 'from "./$1.ts"'));
+    writeFileSync(p, readFileSync(p, "utf8").replace(/from "\.\/(dict2|dict3|types)"/g, 'from "./$1.ts"'));
   }
   ({ DICT } = await import(pathToFileURL(join(tmp, "dict.ts")).href));
 } finally {

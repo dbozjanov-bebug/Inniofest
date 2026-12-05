@@ -1,17 +1,19 @@
 # QORGAN mobile
 
 QORGAN on a phone only sees what the user **chooses to share** with it, plus (on iOS,
-if the user turns it on) SMS from senders who are not in their contacts. It cannot
-read WhatsApp, Telegram, iMessage or any inbox, and it requests no SMS, call-log,
-contacts, accessibility or notification-listener access.
+if the user turns it on) SMS from senders who are not in their contacts, and (on Android 10+,
+if the user grants the call-screening role) the fact that a number that is not in their
+contacts is calling. It cannot read WhatsApp, Telegram, iMessage or any inbox, and it requests
+no SMS, call-log, contacts, phone-state, accessibility or notification-listener access.
 
 ## What is verified, and how
 
 | Piece | Status | Evidence |
 |---|---|---|
 | PWA share target (web) | **Working** | `web/public/manifest.webmanifest` `share_target` → `/share`; checked in the browser |
-| Android `:core` (share parsing, API client, copy) | **Tested** | 18 JUnit tests, including a live round trip against the real backend (`QORGAN_TEST_API`) |
-| Android `:app` (`ShareActivity`, manifest) | **Type-checked, not built** | `:appcheck` compiles the real source against Android 15 framework classes (Robolectric `android-all`) and tests the manifest permission policy. No APK was built and nothing ran on a device or emulator: the Android SDK could not be downloaded in the development environment |
+| Android `:core` (share parsing, API client, copy, call companion logic) | **Tested** | 24 JUnit tests, including a live round trip against the real backend (`QORGAN_TEST_API`) and `CallCompanionTest` |
+| Android call companion (`CallGuardService`, `CompanionActivity`) | **Type-checked; APK built in CI; not run on a device** | See `docs/CALL_COMPANION.md`. Behaviour during a real incoming call still needs a device test |
+| Android `:app` (`ShareActivity`, manifest) | **Type-checked; debug APK built in CI; not run on a device** | `:appcheck` compiles the real source against Android 15 framework classes (Robolectric `android-all`) and tests the manifest permission policy; CI runs `:app:assembleDebug`. Nothing has run on a device or emulator |
 | iOS on-device SMS filter rules | **Tested (reference)** | `ios/reference/` Python evaluator + 18 pytest cases on the same JSON rules the Swift code loads |
 | iOS Swift (`QorganCore`, Share Extension, Message Filter, container app) | **Not built, not run** | No Swift toolchain was available. Swift tests mirror the reference tests and must be run on macOS |
 
@@ -19,10 +21,12 @@ contacts, accessibility or notification-listener access.
 
 ```
 mobile/android
-├── core/       plain Kotlin/JVM: ShareParser, QorganClient (HttpURLConnection), Copy
-├── app/        Android app: ShareActivity (ACTION_SEND text/plain, image/png|jpeg|webp)
-└── appcheck/   used only when no Android SDK is configured: type-checks app/ and
-                checks the manifest requests nothing but INTERNET
+├── core/       plain Kotlin/JVM: ShareParser, QorganClient (HttpURLConnection), Copy, CallCompanion
+├── app/        Android app: ShareActivity (ACTION_SEND text/plain, image/png|jpeg|webp),
+│               CallGuardService (call screening: allows every call, notifies for unknown numbers),
+│               CompanionActivity (one question at a time during a call)
+└── appcheck/   type-checks app/ without the SDK and checks the manifest requests nothing but
+                INTERNET and POST_NOTIFICATIONS
 ```
 
 ```bash

@@ -12,10 +12,10 @@ _Last updated 2026-12-05, after the Qorgau AI redesign, the first CI runs on Git
 | Lint (ruff, including bandit-style `S` rules) | clean | `cd backend && ruff check .` |
 | Dependency audit | pip-audit: no known vulnerabilities; npm audit: 0 | `pip-audit -r requirements.lock`, `npm audit` |
 | Web type-check and production build | passes, 30 routes plus the edge proxy | `cd web && npx tsc --noEmit && npm run build` |
-| End-to-end (Playwright), desktop and Pixel 7 | 99 passed, 2 skipped (local dev servers, after the signature features); the CI job runs the same suite against the full Docker stack | see [README](README.md#end-to-end-tests) |
+| End-to-end (Playwright), desktop and Pixel 7 | 101 passed, 2 skipped (local dev servers, after the call companion; the 3 sign-up tests re-run after a backend restart cleared the 5-per-hour registration limit); the CI job runs the same suite against the full Docker stack | see [README](README.md#end-to-end-tests) |
 | Accessibility (axe, WCAG 2.1 A/AA) on 18 pages, desktop and mobile, plus horizontal-overflow checks | no serious or critical violations | `web/e2e/a11y.spec.ts` |
-| Android `:core` (JUnit, including a live round trip to the real API) | 18 passed | `cd mobile/android && ./gradlew :core:test` |
-| Android `:appcheck` (type-checks `app/` against Android 15 classes, manifest policy) | 3 passed | `./gradlew :appcheck:test` |
+| Android `:core` (JUnit, including a live round trip to the real API, and the call companion logic) | 24 run, 23 passed, 1 skipped (the live test without a backend) | `cd mobile/android && ./gradlew :core:test` |
+| Android `:appcheck` (type-checks `app/` against Android 15 classes, manifest policy) | 4 passed | `./gradlew :appcheck:test` |
 | iOS SMS-filter rules (reference evaluator for the Swift code) | 18 passed | `cd mobile/ios/reference && python -m pytest -q` |
 | Backup → delete → restore drill | passed | `scripts/test_backup_restore.sh` |
 | Hosted mode (`QORGAN_EDGE_SECRET`): API refuses calls without the secret, a browser registers, keeps its session and uploads a screenshot through `web/proxy.ts` | passed locally | `backend/tests/test_edge.py`, manual run described in `docs/DEPLOY.md` |
@@ -122,6 +122,8 @@ The positioning, the demo script and what we will measure are in [`docs/CONCEPT.
 
 - **"4 шага мошенника"**: the analysis result carries `anatomy`, the message placed on contact → trust → pressure → extraction from the rule signals (`STAGE_OF_SIGNAL` in `detection/lexicon.py`). The report shows the reached steps, the signs at each and what usually comes next; the home page teaches the model. Tests: `test_anatomy_places_signals_on_the_four_steps`, `test_anatomy_is_empty_without_risk_signals`, E2E "the report places a scam on the four steps of a scheme".
 - **"Мне звонят" call mode** (`/app/call`): eight yes/no questions for use during a call; any "yes" on the last step means "hang up now", any earlier step means "hang up and call back on the official number". Runs in the browser only; the E2E test asserts that no request is made.
+
+- **Call companion** for calls from unknown numbers ([`docs/CALL_COMPANION.md`](docs/CALL_COMPANION.md)): one question at a time with large buttons, a full-screen "hang up" after a yes on the last step, phrases to end the call, a number check that warns a displayed number can be faked, and an after-call summary. Web `/app/call` (`?unknown=1`), the artifact (`#call-unknown`) and Android: `CallGuardService` (call-screening role, Android 10+; allows every call, notifies for numbers not in contacts) and `CompanionActivity`. Android permissions are now INTERNET and POST_NOTIFICATIONS (`ManifestPolicyTest`). Tests: `CallCompanionTest` (6), E2E "call companion for an unknown number…". **Not yet run on a phone.**
 
 ## Hosted demo
 

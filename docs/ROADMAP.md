@@ -63,7 +63,7 @@ The product loop is detect → explain → protect → teach → measure → imp
 | S.3 | On-device check: the JavaScript engine port (parity with the server engine on 1,705 messages and links) built into the site as an offline mode | Open |
 | S.4 | Academy lesson on the four steps; diagnostic before and after it | Open |
 | S.5 | Simulator debrief by step: where the user stopped, where they should have | Open |
-| S.6 | Call mode in the Android app as a floating button, manual answers, no call or SMS permissions | Open |
+| S.6 | Call companion (`CALL_COMPANION.md`): on Android 10+ a notification for calls from numbers not in contacts (call-screening role, never blocks a call, no contacts/call-log/SMS access) opens one-question-at-a-time mode; the same on the web (`/app/call?unknown=1`) and in the artifact. Remaining: test on real devices (Android 10, 13, 15) | **Done**, device test open |
 
 ### Stage 3: Radar (in parallel, 2–3 weeks)
 

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Permissions: INTERNET only. QORGAN does not request READ_SMS, RECEIVE_SMS,
-  READ_CALL_LOG, READ_CONTACTS, notification-listener or accessibility access.
-  It only sees what the user explicitly shares to it.
+  Permissions: INTERNET, and POST_NOTIFICATIONS for the call companion's notification.
+  QORGAN does not request READ_SMS, RECEIVE_SMS, READ_CALL_LOG, READ_CONTACTS,
+  READ_PHONE_STATE, notification-listener or accessibility access. It sees what the
+  user shares to it and, if the user grants the call-screening role, that a number
+  that is not in their contacts is calling (the platform decides which calls).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"
@@ -41,5 +44,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Call companion: opened from the unknown-number notification or from the launcher screen. -->
+        <activity
+            android:name=".CompanionActivity"
+            android:exported="false"
+            android:label="@string/companion_label"
+            android:launchMode="singleTop" />
+
+        <!-- Bound by the system only after the user grants the call-screening role. Never blocks calls. -->
+        <service
+            android:name=".CallGuardService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

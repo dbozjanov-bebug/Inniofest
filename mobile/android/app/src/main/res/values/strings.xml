@@ -11,4 +11,5 @@
     <string name="source">Source</string>
     <string name="check_again">Check something else</string>
     <string name="privacy_line">QORGAN only sees what you share with it. Nothing is saved.</string>
+    <string name="companion_label">Call companion</string>
 </resources>

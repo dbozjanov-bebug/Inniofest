@@ -146,3 +146,29 @@ test("call mode updates its advice from the answers, without any request @mobile
   await expect(verdict).toContainText("No signs of a scheme so far");
   expect(calls).toEqual([]);
 });
+
+test("call companion for an unknown number: one question at a time, number check, summary @mobile", async ({ page }) => {
+  await page.goto("/app/call?unknown=1");
+  await expect(page.getByText("A call from a number that is not in your contacts")).toBeVisible();
+  const quick = page.getByTestId("call-quick");
+  await expect(quick).toContainText("Question 1 of 8");
+  await quick.getByRole("button", { name: "Yes", exact: true }).click();   // poses as an organisation
+  await expect(quick).toContainText("Question 2 of 8");
+  for (let i = 0; i < 4; i++) await quick.getByRole("button", { name: "No", exact: true }).click();
+  await quick.getByRole("button", { name: "Yes", exact: true }).click();   // asks for a code
+  await expect(page.getByTestId("call-stop")).toContainText("Hang up");
+  await expect(page.locator("#cv-title + div")).toContainText("Hang up now");
+
+  // A number that matches an official one is still not proof: the page says to dial it yourself.
+  await page.getByLabel("The number that is calling").fill("102");
+  await expect(page.locator("#num-out")).toContainText("can be faked");
+  await page.getByLabel("The number that is calling").fill("+44 20 7946 0000");
+  await expect(page.locator("#num-out")).toContainText("not a Kazakhstan number");
+
+  await page.getByRole("button", { name: "The call has ended" }).click();
+  const end = page.getByTestId("call-end");
+  await expect(end).toContainText("reached the last step");
+  await expect(end.getByRole("link", { name: "What to do now" })).toHaveAttribute("href", "/app/help");
+  await end.getByRole("button", { name: "New call" }).click();
+  await expect(page.locator("#cv-title + div")).toContainText("Mark what is happening");
+});

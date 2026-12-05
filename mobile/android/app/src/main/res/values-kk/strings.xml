@@ -11,4 +11,5 @@
     <string name="source">Дереккөз</string>
     <string name="check_again">Басқасын тексеру</string>
     <string name="privacy_line">QORGAN тек сіз бөліскенді ғана көреді. Ештеңе сақталмайды.</string>
+    <string name="companion_label">Қоңырау көмекшісі</string>
 </resources>

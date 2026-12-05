@@ -1,6 +1,7 @@
 # QORGAN as a Claude artifact
 
-A self-contained, in-browser version of QORGAN: scanner (text, link, QR), Academy (lessons,
+A self-contained, in-browser version of QORGAN: scanner (text, link, QR), call companion ("Мне звонят",
+`#call`; `#call-unknown` opens it in quick mode for a call from an unknown number), Academy (lessons,
 diagnostic, spaced reviews), simulator, scheme radar and help, in Kazakh, Russian and English.
 
 ## How it differs from the web app
@@ -17,12 +18,12 @@ diagnostic, spaced reviews), simulator, scheme radar and help, in Kazakh, Russia
 | File | What it is |
 | --- | --- |
 | `index.html` | Page shell and styles |
-| `app.js` | Router, scanner UI, Academy (BKT, reviews, XP, badges), simulator, radar, help |
+| `app.js` | Router, scanner UI, call companion, Academy (BKT, reviews, XP, badges), simulator, radar, help |
 | `engine.js` | Detection engine: rules, URL analysis, ML score, PII masking, QR classification |
 | `data/engine.json` | Signals, regexes, texts and model weights exported from the backend |
 | `data/intel.json` | Public threat entries and official contacts (source-cited or verified only) |
 | `data/academy.json` | Competencies, lessons, diagnostic, simulator content, learning parameters |
-| `data/ui.json` | Interface strings (web dictionary + `ui_extra.json`) |
+| `data/ui.json` | Interface strings (web dictionary `dict.ts` + `dict2.ts` + `dict3.ts`, and `ui_extra.json`) |
 | `vendor/jsQR.js` | jsQR 1.4.0, Apache-2.0 (see `vendor/jsQR.LICENSE.txt`) |
 
 ## Rebuild and verify

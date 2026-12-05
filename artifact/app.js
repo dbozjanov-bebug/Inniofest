@@ -211,7 +211,7 @@
   }
 
   // ------------------------------------------------------------------ shell
-  const NAV = [["check", "nav.check", "msg"], ["academy", "nav.academy", "book"], ["simulator", "nav.simulator", "target"], ["radar", "nav.radar", "radar"], ["help", "a.nav.help", "help"]];
+  const NAV = [["check", "nav.check", "msg"], ["call", "call.nav", "phone"], ["academy", "nav.academy", "book"], ["simulator", "nav.simulator", "target"], ["radar", "nav.radar", "radar"], ["help", "a.nav.help", "help"]];
   function shell() {
     document.documentElement.lang = HTML_LANG[lang];
     document.title = "QORGAN — " + t("brand.slogan");
@@ -259,6 +259,7 @@
     else if (h === "radar") viewRadar();
     else if (h.startsWith("threat-")) viewThreat(h.slice(7));
     else if (h === "help") viewHelp();
+    else if (h === "call" || h === "call-unknown") viewCall(h);
     else { location.hash = "#check"; return; }
     if (!keep && prev !== h) {
       window.scrollTo(0, 0);
@@ -926,6 +927,142 @@
       <p class="hint">${esc(t("rad2.disclaimer"))}</p>
       <a class="btn btn-primary btn-lg" href="#check">${esc(t("rad2.check"))}</a></div>`;
   }
+
+  // ------------------------------------------------------------------ call companion
+  // The same eight questions, four steps and advice as the web page /app/call. Answers and the number typed in
+  // stay in this tab; nothing is saved. "#call-unknown" opens it in quick mode with the unknown-number banner.
+  const CALL_Q = [
+    { id: "authority", stage: "contact", q: "call.q.authority", s: "call.s.authority" },
+    { id: "story", stage: "trust", q: "call.q.story", s: "call.s.story" },
+    { id: "account", stage: "pressure", q: "call.q.account", s: "call.s.account" },
+    { id: "hurry", stage: "pressure", q: "call.q.hurry", s: "call.s.hurry" },
+    { id: "switch", stage: "pressure", q: "call.q.switch", s: "call.s.switch" },
+    { id: "code", stage: "extraction", q: "call.q.code", s: "call.s.code" },
+    { id: "money", stage: "extraction", q: "call.q.money", s: "call.s.money" },
+    { id: "app", stage: "extraction", q: "call.q.app", s: "call.s.app" },
+  ];
+  const STAGE_KEYS = [["contact", "an.contact"], ["trust", "an.trust"], ["pressure", "an.pressure"], ["extraction", "an.extraction"]];
+  const LEVEL_KEYS = { danger: ["call.v.danger", "call.v.danger.why", "call.end.danger"], caution: ["call.v.caution", "call.v.caution.why", "call.end.caution"],
+    clear: ["call.v.clear", "call.v.clear.why", "call.end.clear"], start: ["call.v.start", "", "call.end.start"] };
+  const NUM_KEYS = { official: "call.num.official", foreign: "call.num.foreign", ru: "call.num.ru", kz: "call.num.kz", unclear: "call.num.unclear" };
+  const C = { a: {}, quick: false, i: 0, stop: false, ended: false, num: "", unknown: false };
+  const crit = (q) => q.stage === "extraction";
+  function callLevel() {
+    const yes = CALL_Q.filter((q) => C.a[q.id] === "yes");
+    return yes.some(crit) ? "danger" : yes.length ? "caution" : Object.keys(C.a).length ? "clear" : "start";
+  }
+  function numberNote(raw) {
+    const d = String(raw || "").replace(/[^\d+]/g, "");
+    if (!d.replace(/\+/g, "")) return { note: "empty" };
+    const plain = d.replace(/^\+/, "");
+    const official = INTEL.contacts.filter((c) => c.kind === "phone").map((c) => String(c.value).replace(/\D/g, ""));
+    if (official.includes(plain)) return { note: "official", n: plain };
+    const m = /^(?:\+7|8|7)(\d{10})$/.exec(d);
+    if (m) return { note: /^[67]/.test(m[1]) ? "kz" : "ru" };
+    if (d.startsWith("+") || d.startsWith("00")) return { note: "foreign" };
+    return { note: "unclear" };
+  }
+  function numberOut() {
+    const r = numberNote(C.num);
+    const el = $("#num-out");
+    if (!el) return;
+    el.className = "numout " + (r.note === "empty" ? "sr" : ["official", "foreign", "ru"].includes(r.note) ? "warn" : "plain");
+    el.textContent = r.note === "empty" ? "" : t(NUM_KEYS[r.note], { n: r.n || "" });
+  }
+  function trackHtml() {
+    return `<ol class="track" aria-label="${esc(t("an.title"))}">${STAGE_KEYS.map(([st, k], i) => {
+      const items = CALL_Q.filter((q) => q.stage === st && C.a[q.id] === "yes").map((q) => t(q.s));
+      return `<li data-stage="${st}" data-reached="${items.length > 0}" class="${items.length ? "on" : ""}"><span class="dot" aria-hidden="true">${i + 1}</span>
+        <div><b>${esc(t(k))}<span class="sr">: ${esc(t(items.length ? "an.seen" : "an.notseen"))}</span></b>
+        ${items.length ? `<ul class="chips">${items.map((x) => `<li class="chip">${esc(x)}</li>`).join("")}</ul>` : `<span class="hint" aria-hidden="true">${esc(t("an.notseen"))}</span>`}</div></li>`;
+    }).join("")}</ol>`;
+  }
+  function ynHtml(q, small) {
+    const v = C.a[q.id];
+    return `<div class="yn${small ? " small" : ""}" role="group" aria-labelledby="${small ? "cq-" + q.id : "qq-text"}">${["yes", "no"].map((x) =>
+      `<button type="button" data-cq="${q.id}" data-x="${x}" ${crit(q) ? "data-crit" : ""} aria-pressed="${v === x}">${esc(t(x === "yes" ? "call.yes" : "call.no"))}</button>`).join("")}</div>`;
+  }
+  function questionsHtml() {
+    if (!C.quick) {
+      return `<ol class="q-list">${CALL_Q.map((q, i) => `<li data-q="${q.id}" class="${C.a[q.id] === "yes" ? "yes" + (crit(q) ? " crit" : "") : ""}">
+        <p id="cq-${q.id}"><b class="hint">${i + 1}</b>&nbsp; ${esc(t(q.q))}</p>${ynHtml(q, true)}
+        ${C.a[q.id] === "yes" && crit(q) ? `<p class="stopline">${esc(t("call.stop"))}</p>` : ""}</li>`).join("")}</ol>`;
+    }
+    if (C.stop) {
+      return `<div class="stop" role="alert" data-testid="call-stop"><h3>${icon("alert", "ico ico-lg")}${esc(t("call.stop.title"))}</h3><p>${esc(t("call.stop.d"))}</p>
+        <button type="button" id="cq-continue">${esc(t("call.stop.continue"))}</button></div>`;
+    }
+    const done = C.i >= CALL_Q.length;
+    const q = CALL_Q[Math.min(C.i, CALL_Q.length - 1)];
+    return `<div class="q-card" data-testid="call-quick">${done ? `<p class="lede">${esc(t("call.quick.done"))}</p>` : `
+        <div class="q-meta"><span>${esc(t("call.quick.of", { n: C.i + 1, m: CALL_Q.length }))}</span><span>${esc(t(STAGE_KEYS.find((s) => s[0] === q.stage)[1]))}</span></div>
+        <div class="q-bar" aria-hidden="true"><i style="width:${(C.i / CALL_Q.length) * 100}%"></i></div>
+        <p class="q-text" id="qq-text" aria-live="polite">${esc(t(q.q))}</p>${ynHtml(q, false)}`}
+        <div class="q-nav"><button type="button" class="btn btn-link" id="cq-back" ${C.i === 0 ? "disabled" : ""}>${icon("back")}${esc(t("call.quick.back"))}</button>
+        ${done ? "" : `<button type="button" class="btn btn-link" id="cq-skip">${esc(t("call.quick.skip"))}${icon("arrow")}</button>`}</div></div>`;
+  }
+  function viewCall(h) {
+    if (h === "call-unknown" && !C.unknown) { C.unknown = true; C.quick = true; }
+    const lv = callLevel();
+    const [vTitle, vWhy, vEnd] = LEVEL_KEYS[lv];
+    const risky = lv === "danger" || lv === "caution";
+    const left = C.ended ? `<section class="q-card" aria-labelledby="end-h" data-testid="call-end"><h2 id="end-h">${esc(t("call.end.title"))}</h2>
+        <p class="lede" style="margin-top:8px">${esc(t(vEnd))}</p>${risky ? trackHtml() : ""}
+        <ul class="ticks" style="margin-top:14px">${risky ? `<li>${icon("alert")}<span>${esc(t("call.do.help"))} <a href="#help">${esc(t("call.do.help.cta"))}</a></span></li>` : ""}
+          <li>${icon("msg")}<a href="#check">${esc(t("call.end.sms"))}</a></li>${risky ? `<li>${icon("x")}<span>${esc(t("call.end.block"))}</span></li>` : ""}</ul>
+        <button type="button" class="btn btn-primary" style="margin-top:18px" id="cq-new">${icon("phone")}${esc(t("call.end.again"))}</button></section>`
+      : `<section aria-labelledby="cq-h"><div class="row between wrap-gap" style="margin-top:0"><h2 id="cq-h">${esc(t("call.questions"))}</h2>
+          <div class="call-controls"><div class="seg" role="group" aria-label="${esc(t("call.mode.label"))}">
+            <button type="button" data-cmode="quick" aria-pressed="${C.quick}">${esc(t("call.mode.quick"))}</button><button type="button" data-cmode="full" aria-pressed="${!C.quick}">${esc(t("call.mode.full"))}</button></div>
+          ${Object.keys(C.a).length ? `<button type="button" class="btn btn-link" id="cq-reset">${esc(t("call.reset"))}</button>` : ""}</div></div>
+          ${questionsHtml()}</section>
+        <section class="say" aria-labelledby="say-h"><h2 id="say-h">${esc(t("call.say.title"))}</h2><ul>${["call.say.1", "call.say.2", "call.say.3"].map((k) => `<li>${esc(t(k))}</li>`).join("")}</ul></section>
+        <section class="panel numbox" aria-labelledby="num-h"><h2 id="num-h">${esc(t("call.num.title"))}</h2>
+          <label for="callnum"><b>${esc(t("call.num.label"))}</b></label><br><input id="callnum" type="tel" inputmode="tel" autocomplete="off" maxlength="24" placeholder="+7 7__ ___ __ __" value="${esc(C.num)}" aria-describedby="num-note num-out">
+          <p class="hint" id="num-note" style="margin-top:6px">${esc(t("call.num.private"))}</p><p id="num-out" aria-live="polite"></p></section>`;
+    main.innerHTML = `<div class="wrap page"><header class="page-head"><h1>${esc(t("call.title"))}</h1><p class="lede">${esc(t("call.lede"))}</p>
+        <p class="hint row" style="margin-top:10px">${icon("lock")}<span>${esc(t("call.private"))}</span></p></header>
+      ${C.unknown && !C.ended ? `<div class="unknown" role="status">${icon("phone")}<p><b>${esc(t("call.unknown"))}</b><span>${esc(t("call.unknown.d"))}</span></p></div>` : ""}
+      <div class="call-grid"><div style="display:grid;gap:24px;min-width:0">${left}</div>
+        <aside class="call-aside" aria-labelledby="cv-h"><div class="verdict v-${lv}"><h2 id="cv-h" class="hint">${esc(t("call.v.title"))}</h2>
+          <div id="cv-body" aria-live="polite" aria-atomic="true">${lv === "start" ? `<p class="lede">${esc(t(vTitle))}</p>` : `<p class="big">${esc(t(vTitle))}</p><p style="margin-top:6px">${esc(t(vWhy))}</p>`}</div>
+          ${lv === "danger" ? `<ul><li class="row">${icon("x")}<span>${esc(t("call.do.nothing"))}</span></li><li class="row">${icon("phone")}<span>${esc(t("call.do.callback"))}</span></li></ul>` : ""}
+          ${risky ? `<p class="hint" style="margin-top:14px">${esc(t("call.do.help"))} <a href="#help">${esc(t("call.do.help.cta"))}</a></p>` : ""}
+          ${C.ended ? "" : `<button type="button" class="btn btn-quiet" style="width:100%;margin-top:16px" id="cq-end">${icon("check")}${esc(t("call.end"))}</button>`}</div>
+          <section class="panel" aria-labelledby="ct-h"><h2 id="ct-h" class="hint">${esc(t("an.title"))}</h2>${trackHtml()}</section></aside></div></div>
+      ${!C.ended && risky ? `<button type="button" id="cq-bar" class="callbar show" style="background:var(${lv === "danger" ? "--danger" : "--caution"});border:0;cursor:pointer;font:inherit;font-weight:700;text-align:left">${icon(lv === "danger" ? "alert" : "phone")}<span style="flex:1">${esc(t(vTitle))}</span></button>` : ""}`;
+    numberOut();
+  }
+  function callRender(focusSel) {
+    viewCall(current);
+    const f = focusSel && $(focusSel);
+    if (f) f.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", (e) => {
+    if (!current.startsWith("call")) return;
+    const yn = e.target.closest("[data-cq]");
+    if (yn) {
+      const id = yn.dataset.cq, x = yn.dataset.x, q = CALL_Q.find((z) => z.id === id);
+      if (C.quick) {
+        C.a[id] = x;
+        if (x === "yes" && crit(q)) C.stop = true; else C.i++;
+        return callRender(C.stop ? "#cq-continue" : "#qq-text");
+      }
+      if (C.a[id] === x) delete C.a[id]; else C.a[id] = x;
+      return callRender(`[data-cq="${id}"][data-x="${x}"]`);
+    }
+    const m = e.target.closest("[data-cmode]");
+    if (m) { C.quick = m.dataset.cmode === "quick"; C.stop = false; const k = CALL_Q.findIndex((q) => !C.a[q.id]); C.i = k < 0 ? CALL_Q.length : k; return callRender(`[data-cmode="${m.dataset.cmode}"]`); }
+    const b = e.target.closest("button[id^='cq-']");
+    if (!b) return;
+    if (b.id === "cq-bar") { $(".call-aside").scrollIntoView({ block: "start" }); $("#cv-h").setAttribute("tabindex", "-1"); return $("#cv-h").focus({ preventScroll: true }); }
+    if (b.id === "cq-continue") { C.stop = false; C.i++; return callRender("#qq-text"); }
+    if (b.id === "cq-back") { C.i = Math.max(0, C.i - 1); return callRender("#qq-text"); }
+    if (b.id === "cq-skip") { C.i++; return callRender("#qq-text"); }
+    if (b.id === "cq-end") { C.ended = true; window.scrollTo(0, 0); return callRender("#end-h"); }
+    if (b.id === "cq-reset" || b.id === "cq-new") { C.a = {}; C.i = 0; C.stop = false; C.ended = false; window.scrollTo(0, 0); return callRender(); }
+  });
+  document.addEventListener("input", (e) => { if (e.target.id === "callnum") { C.num = e.target.value.slice(0, 24); numberOut(); } });
 
   // ------------------------------------------------------------------ help
   function viewHelp() {

@@ -11,4 +11,5 @@
     <string name="source">Источник</string>
     <string name="check_again">Проверить другое</string>
     <string name="privacy_line">QORGAN видит только то, чем вы поделились. Ничего не сохраняется.</string>
+    <string name="companion_label">Компаньон звонков</string>
 </resources>
