@@ -119,7 +119,13 @@ test("call mode updates its advice from the answers, without any request @mobile
   const calls: string[] = [];
   await page.goto("/app/call");
   await page.waitForLoadState("networkidle");
-  page.on("request", (r) => { if (r.resourceType() === "fetch" || r.resourceType() === "xhr") calls.push(r.url()); });
+  // Production builds prefetch the pages behind newly visible links (GET ?_rsc=…, no payload); anything else
+  // would mean the answers left the browser.
+  page.on("request", (r) => {
+    if (r.resourceType() !== "fetch" && r.resourceType() !== "xhr") return;
+    if (r.method() === "GET" && new URL(r.url()).searchParams.has("_rsc")) return;
+    calls.push(`${r.method()} ${r.url()}`);
+  });
   const q = (id: string) => page.locator(`li[data-q="${id}"]`);
   const verdict = page.locator("#cv-title + div");
   await expect(verdict).toContainText("Mark what is happening");
